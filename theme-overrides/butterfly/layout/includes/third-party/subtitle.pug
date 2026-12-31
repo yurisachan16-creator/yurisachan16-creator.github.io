@@ -1,0 +1,19 @@
+if theme.subtitle.sub && theme.subtitle.sub.length
+  script.
+    (() => {
+      const lines = !{safeJSON(theme.subtitle.sub)}
+      const node = document.getElementById('subtitle')
+      if (!node) return
+      node.textContent = lines[0]
+      if (!#{theme.subtitle.effect} || lines.length < 2 || matchMedia('(prefers-reduced-motion: reduce)').matches) return
+      let index = 0
+      const timer = setInterval(() => {
+        if (document.hidden || !node.isConnected) return
+        index = (index + 1) % lines.length
+        node.textContent = lines[index]
+        node.animate?.([{clipPath: 'inset(0 100% 0 0)'}, {clipPath: 'inset(0)'}], {
+          duration: 1100, easing: 'steps(' + Array.from(lines[index]).length + ')'
+        })
+      }, 5200)
+      btf.addGlobalFn('pjaxSendOnce', () => clearInterval(timer), 'subtitleTimer')
+    })()

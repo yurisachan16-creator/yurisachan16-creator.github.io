@@ -1,5 +1,6 @@
 ---
 title: 素材与开源致谢
+description: 博客启动场景的实现来源、模型、图像和开源依赖说明。
 date: 2026-07-14 00:00:00
 type: "credits"
 comments: false

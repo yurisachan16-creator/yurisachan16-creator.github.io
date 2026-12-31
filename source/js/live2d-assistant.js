@@ -256,7 +256,10 @@
       tag.async = false
       tag.dataset.live2dAssistantScript = src
       tag.onload = function () { resolve(src) }
-      tag.onerror = function () { reject(new Error('Script load failed: ' + src)) }
+      tag.onerror = function () {
+        tag.remove()
+        reject(new Error('Script load failed: ' + src))
+      }
       document.head.appendChild(tag)
     })
   }
@@ -331,15 +334,23 @@
   }
 
   function openBubble (mode) {
-    if (!getBubble()) return false
+    var bubble = getBubble()
+    if (!bubble) return false
     var config = readConfigFromMeta()
     state.bubbleMode = mode || 'home'
+    var requestedMode = state.bubbleMode
     closeAssistantPanel()
-    renderBubble(config, state.bubbleMode, [])
+    renderBubble(config, requestedMode, state.siteIndex || [])
     setBubbleVisible(true)
+    if (state.siteIndex) return true
     loadSiteIndex(config).then(function (entries) {
-      renderBubble(config, state.bubbleMode, entries)
-      setBubbleVisible(true)
+      if (bubble.hidden || !bubble.isConnected || requestedMode !== state.bubbleMode) return
+      var input = bubble.querySelector('#waifu-bubble-search-input')
+      if (input) {
+        input.dispatchEvent(new Event('input'))
+      } else {
+        renderBubble(config, requestedMode, entries)
+      }
     })
     return true
   }
@@ -553,7 +564,8 @@
     registerTools(config)
     bindActionbarVisibility()
     renderBubble(config, state.bubbleMode, [])
-    setBubbleVisible(true)
+    setBubbleVisible(!isMobileViewport())
+    if (isMobileViewport()) setActionbarVisible(true)
     applyPlacement(config)
     bindWidgetDrag(config)
     setToggleVisible(waifu.classList.contains('waifu-hidden'))
@@ -653,6 +665,7 @@
     var waifu = document.getElementById('waifu')
     var actionbar = document.getElementById('waifu-actionbar')
     if (!waifu || !actionbar) return false
+    if (isMobileViewport()) visible = true
     waifu.classList.toggle('waifu-actionbar-visible', !!visible)
     actionbar.setAttribute('aria-hidden', visible ? 'false' : 'true')
     Array.prototype.slice.call(actionbar.querySelectorAll('button')).forEach(function (button) {
@@ -999,7 +1012,7 @@
       ? [
           '<div class="waifu-bubble-kicker">搜索文章</div>',
           '<div class="waifu-bubble-search">',
-            '<input id="waifu-bubble-search-input" type="search" placeholder="输入标题或关键词" autocomplete="off" value="">',
+            '<input id="waifu-bubble-search-input" type="search" aria-label="搜索文章" placeholder="输入标题或关键词" autocomplete="off" value="">',
           '</div>',
           '<div id="waifu-bubble-results">' + renderBubbleResultList(list.slice(0, 4)) + '</div>'
         ].join('')
@@ -1048,7 +1061,7 @@
     var results = bubble.querySelector('#waifu-bubble-results')
     if (input && results) {
       input.addEventListener('input', function () {
-        results.innerHTML = renderBubbleResultList(searchEntries(entries, input.value, 4))
+        results.innerHTML = renderBubbleResultList(searchEntries(state.siteIndex || entries, input.value, 4))
       })
       setTimeout(function () { input.focus() }, 0)
     }
@@ -1325,6 +1338,10 @@
     removeStorageItem('waifu-disabled')
     removeStorageItem('waifu-display')
     var waifu = document.getElementById('waifu')
+    if (waifu && state.status === 'error') {
+      waifu.remove()
+      waifu = null
+    }
     if (waifu) {
       waifu.classList.remove('waifu-hidden')
       setToggleVisible(false)
@@ -1793,6 +1810,15 @@
     }
     if (!supportsWebGL()) {
       setStatus('webgl-disabled')
+      if (options.forceLoad) {
+        var toggleBtn = document.getElementById('waifu-toggle')
+        if (toggleBtn) {
+          toggleBtn.title = '当前设备不支持 Live2D'
+          toggleBtn.setAttribute('aria-label', toggleBtn.title)
+          toggleBtn.disabled = true
+          toggleBtn.innerHTML = '<i class="fas fa-eye-slash" aria-hidden="true"></i>'
+        }
+      }
       return Promise.resolve(false)
     }
 
@@ -1828,6 +1854,9 @@
       })
       .catch(function (error) {
         state.loading = false
+        destroyPixiRenderer()
+        document.getElementById('waifu').classList.add('waifu-hidden')
+        setToggleVisible(true)
         setError('INIT_FAILED', error)
         return false
       })

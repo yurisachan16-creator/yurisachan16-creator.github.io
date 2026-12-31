@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <url><loc>{{ config.url | uriencode | escape }}/</loc></url>
+  <url><loc>{{ config.url | uriencode | escape }}/archives/</loc></url>
+  {% for post in posts %}
+  <url>
+    <loc>{{ post.permalink | uriencode | escape }}</loc>
+    {% if post.updated %}<lastmod>{{ post.updated.toISOString() }}</lastmod>{% endif %}
+  </url>
+  {% endfor %}
+  {% for tag in tags %}<url><loc>{{ tag.permalink | uriencode | escape }}</loc></url>
+  {% endfor %}
+  {% for category in categories %}<url><loc>{{ category.permalink | uriencode | escape }}</loc></url>
+  {% endfor %}
+</urlset>

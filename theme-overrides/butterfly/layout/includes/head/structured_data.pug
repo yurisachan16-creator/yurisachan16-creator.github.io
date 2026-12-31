@@ -1,0 +1,18 @@
+if theme.structured_data && theme.structured_data.enable
+  -
+    const isPost = globalPageType === 'post'
+    const siteRoot = full_url_for('/')
+    const pageSchema = {
+      '@context': 'https://schema.org',
+      '@type': isPost ? 'BlogPosting' : is_home() && !pageNumber ? 'WebSite' : 'WebPage',
+      name: cardTitle,
+      url: urlNoIndex(null, false, config.pretty_urls.trailing_html)
+    }
+    if (isPost) Object.assign(pageSchema, {
+      headline: page.title,
+      image: full_url_for(cover),
+      datePublished: page.date.toISOString(),
+      dateModified: (page.updated || page.date).toISOString(),
+      author: { '@type': 'Person', name: page.copyright_author || config.author, url: page.copyright_author_href || siteRoot }
+    })
+  script(type="application/ld+json")!= safeJSON(pageSchema)

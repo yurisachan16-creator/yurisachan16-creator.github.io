@@ -1,7 +1,10 @@
 ---
 title: 评论管理
+description: Yurisachan 博客的评论审核与管理。
 date: 2026-06-05 14:20:00
 type: "comment-admin"
+sitemap: false
+robots: noindex, nofollow
 top_img: false
 ---
 

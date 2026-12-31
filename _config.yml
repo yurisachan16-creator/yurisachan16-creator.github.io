@@ -5,7 +5,7 @@
 # Site
 title: Yurisachan的个人博客
 subtitle: '记录生活，分享技术'
-description: '一个专注于技术分享和生活记录的个人博客'
+description: 'Yurisachan 的游戏开发、AI 创作与技术笔记，也写音乐、旅行和生活。'
 keywords: 博客,技术,生活,分享
 author: Yurisachan
 language: zh-CN
@@ -17,7 +17,7 @@ url: https://yurisa.top
 permalink: :year/:month/:day/:title/
 permalink_defaults:
 pretty_urls:
-  trailing_index: true # Set to false to remove trailing 'index.html' from permalinks
+  trailing_index: false
   trailing_html: true # Set to false to remove trailing '.html' from permalinks
 
 # Directory
@@ -30,6 +30,8 @@ code_dir: downloads/code
 i18n_dir: :lang
 skip_render:
   - live2d-widget/**
+  - data/*.json
+  - music/*.json
 
 # Writing
 new_post_name: :title.md # File name of new posts
@@ -99,6 +101,25 @@ ignore:
 
 # Extensions
 ## Plugins: https://hexo.io/plugins/
+search:
+  path: search.xml
+  field: post
+  content: true
+  format: striptags
+
+sitemap:
+  path: sitemap.xml
+  template: ./tools/sitemap.xml
+  tags: true
+  categories: true
+
+feed:
+  type: atom
+  path: atom.xml
+  limit: 20
+  content: false
+  order_by: '-updated -date slug'
+
 ## Themes: https://hexo.io/themes/
 theme: butterfly
 

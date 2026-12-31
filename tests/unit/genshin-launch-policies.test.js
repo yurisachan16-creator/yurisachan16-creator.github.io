@@ -70,6 +70,9 @@ describe('genshin launch pure policies', () => {
     expect(policies.evaluateEligibility({ ...base, location: { pathname: '/about/', search: '' } }).reason).toBe('not-home')
     expect(policies.evaluateEligibility({ ...base, reducedMotion: true }).reason).toBe('reduced-motion')
     expect(policies.evaluateEligibility({ ...base, saveData: true }).reason).toBe('save-data')
+    expect(policies.evaluateEligibility({ ...base, mobile: true, get webgl2 () { throw new Error('unnecessary probe') } }).reason).toBe('mobile-manual')
+    expect(policies.evaluateEligibility({ ...base, mobile: true, source: 'replay' }).eligible).toBe(true)
+    expect(policies.evaluateEligibility({ ...base, mobile: true, launchParam: 'preview' }).eligible).toBe(true)
     expect(policies.evaluateEligibility({ ...base, webgl2: false }).reason).toBe('no-webgl2')
     expect(policies.evaluateEligibility({ ...base, source: 'replay', enabled: false }).reason).toBe('replay')
     expect(policies.evaluateEligibility({ ...base, launchParam: 'preview', enabled: false }).reason).toBe('preview')
@@ -104,5 +107,16 @@ describe('genshin launch pure policies', () => {
       accepted: true,
       outcome: 'fallback'
     })
+  })
+
+  it('allows manual mobile launch without storage but never bypasses comfort or hardware checks', () => {
+    const mobile = { enabled: true, mobile: true, webgl2: true, seenResult: { ok: false } }
+    expect(policies.evaluateEligibility(mobile).reason).toBe('mobile-manual')
+    expect(policies.evaluateEligibility({ ...mobile, source: 'replay' }).reason).toBe('replay')
+    expect(policies.evaluateEligibility({ ...mobile, source: 'replay', webgl2: false }).reason).toBe('no-webgl2')
+    expect(policies.evaluateEligibility({ ...mobile, source: 'replay', saveData: true }).reason).toBe('save-data')
+    expect(policies.evaluateEligibility({ ...mobile, launchParam: 'preview', reducedMotion: true }).reason).toBe('reduced-motion')
+    expect(policies.evaluateEligibility({ ...mobile, mobile: false }).reason).toBe('storage-unavailable')
+    expect(policies.evaluateEligibility({ ...mobile, mobile: false, seenResult: { ok: true, seen: false } }).reason).toBe('first-visit')
   })
 })

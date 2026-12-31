@@ -10,6 +10,16 @@ block content
         include includes/post/outdate-notice.pug
       else
         !=page.content
+    - const series = reading_neighbors(page)
+    if series
+      nav.post-route(aria-label="专题阅读顺序")
+        a.route-index(href=url_for('/reading/') + '#route-' + series.route.id)= series.route.title
+        span.route-progress= series.step + ' / ' + series.route.entries.length
+        each item, direction in { previous: series.previous, next: series.next }
+          if item
+            a.route-neighbor(href=url_for(item.url))
+              span= direction === 'next' ? '下一篇' : '上一篇'
+              = item.title
     include includes/post/post-copyright.pug
     .tag_share
       if (page.tags.length > 0 && theme.post_meta.post.tags)

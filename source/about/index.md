@@ -1,5 +1,6 @@
 ---
 title: 关于我
+description: 我是 Yurisachan，在这里记录游戏开发、AI 创作、编程和生活，也分享自己搭博客的经验。
 date: 2025-11-25 10:00:00
 type: "about"
 ---
@@ -30,7 +31,7 @@ type: "about"
 
 - 仓库版本使用 `SemVer`
 - 正式发布通过 Git tag、GitHub Release 和 `CHANGELOG.md` 统一管理
-- 文章会在正文中展示自己的“更新记录”，方便追踪修订历史
+- 文章修订说明集中放在[最近更新](/updates/)，系列文章可以从[阅读路线](/reading/)开始
 
 ### 📫 联系方式
 

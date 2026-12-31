@@ -1,6 +1,7 @@
 import { mkdir, readdir, readFile, writeFile } from 'node:fs/promises'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { JSON_SCHEMA, load } from 'js-yaml'
 
 const rootDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 const postsDir = path.join(rootDir, 'source', '_posts')
@@ -14,61 +15,60 @@ const routeDefs = [
     summary: '从整体架构进入，再读 Agent Loop、记忆系统和工程边界。',
     accent: '#49b1f5',
     keywords: ['Claude Code', 'Agent', 'Memory', 'AI CLI', '源码分析'],
-    match: function (post) {
-      return contains(post, ['Claude Code'])
-    }
+    match: isClaudeCode
   },
   {
     id: 'future-master',
     title: '罗大佑《未来的主人翁》系列',
-    summary: '按总序、索引和单曲长文推进，重读一张唱片里的时代问题。',
+    summary: '先读总序，再按唱片曲序读单曲长文，看看罗大佑怎样追问未来。',
     accent: '#ee9ab3',
     keywords: ['罗大佑', '未来的主人翁', '音乐札记', '专辑考证'],
     match: function (post) {
-      return post.url.indexOf('/music/luo-dayou-future-master/') === 0 || contains(post, ['罗大佑', '未来的主人翁'])
+      return post.url.startsWith('/music/luo-dayou-future-master/') || post.tags.includes('未来的主人翁')
     }
   },
   {
     id: 'blog-building',
     title: '博客搭建与 Cloudflare 路线',
-    summary: '从 Butterfly 主题体验到 Cloudflare 域名、Pages 和 Worker 动态接口。',
+    summary: '从博客的第一篇文章读起，给 Butterfly 加上播放器，再把域名接到 Cloudflare Pages。',
     accent: '#76bea7',
     keywords: ['Hexo', 'Butterfly', 'Cloudflare', '博客搭建', '域名'],
     match: function (post) {
-      return contains(post, ['Hexo', 'Butterfly', 'Cloudflare', '博客搭建', '域名'])
+      return hasTopic(post, /^(?:博客|博客搭建|Hexo|Butterfly|Cloudflare)$/i)
     }
   },
   {
     id: 'ai-tools',
     title: 'AI 工具与 Web 搜索路线',
-    summary: '聚焦 AI 工具、MCP、搜索和开发工作流里的系统拆解。',
+    summary: '先用 MCP 给 Agent 接入联网搜索，再看多 Agent 协作怎样放大 CI 成本。',
     accent: '#b78bec',
-    keywords: ['AI', 'MCP', 'WebSearch', '工具', '架构设计'],
+    keywords: ['AI Agent', 'MCP', 'WebSearch', 'GitHub Actions'],
     match: function (post) {
-      return contains(post, ['AI', 'MCP', 'WebSearch']) && post.title.indexOf('Claude Code') < 0
+      return !isClaudeCode(post) && hasTopic(post, /^(?:AI|AI Agent|AI 工具|MCP|WebSearch)$/i)
     }
   },
   {
     id: 'game-design',
     title: '游戏体验与系统拆解路线',
-    summary: '把游戏体验、玩家模型和系统循环拆开看，适合做设计复盘。',
+    summary: '从玩家动机模型出发，拆解《星穹铁道》的玩法循环，再看类幸存者游戏的数值设计。',
     accent: '#ffb84d',
     keywords: ['游戏', '玩家模型', '系统拆解', '玩法设计'],
     match: function (post) {
-      return contains(post, ['游戏', '玩家模型', '玩法设计'])
+      return hasTopic(post, /^(?:游戏设计|游戏策划|游戏理论|游戏评测|玩家心理学|玩法设计)$/) ||
+        post.categories.includes('游戏开发')
     }
   }
 ]
 
-async function main () {
+export async function collectBlogData () {
   const files = await walk(postsDir)
   const posts = []
 
   for (const file of files) {
     if (!file.endsWith('.md')) continue
     const raw = await readFile(file, 'utf8')
-    const frontMatter = parseFrontMatter(raw)
-    if (!frontMatter || !frontMatter.title) continue
+    const frontMatter = parseFrontMatter(raw, file)
+    if (!frontMatter?.title || frontMatter.draft === true || frontMatter.published === false) continue
 
     posts.push(normalizePost(frontMatter, file))
   }
@@ -82,7 +82,8 @@ async function main () {
       .filter(route.match)
       .sort(function (a, b) {
         if (route.id === 'future-master') return a.url.localeCompare(b.url)
-        return compareDateAsc(a.date, b.date) || a.title.localeCompare(b.title, 'zh-CN')
+        const stage = route.id === 'game-design' ? gameStage(a) - gameStage(b) : 0
+        return stage || compareDateAsc(a.date, b.date) || a.title.localeCompare(b.title, 'zh-CN')
       })
       .map(function (post, index) {
         return {
@@ -124,13 +125,16 @@ async function main () {
     return compareDateDesc(a.date, b.date) || b.version.localeCompare(a.version)
   })
 
-  const payload = {
-    generatedAt: latestContentDate(posts),
+  return {
+    generatedAt: latestContentDate(posts, updates),
     posts,
     routes,
     updates
   }
+}
 
+async function main () {
+  const payload = await collectBlogData()
   await mkdir(outputDir, { recursive: true })
   await writeFile(outputFile, JSON.stringify(payload, null, 2) + '\n', 'utf8')
 }
@@ -149,70 +153,10 @@ async function walk (dir) {
   return files
 }
 
-function parseFrontMatter (raw) {
-  if (!raw.startsWith('---\n')) return null
-  const end = raw.indexOf('\n---', 4)
-  if (end < 0) return null
-  return parseYamlBlock(raw.slice(4, end))
-}
-
-function parseYamlBlock (block) {
-  const lines = block.split(/\r?\n/)
-  const result = {}
-  let i = 0
-
-  while (i < lines.length) {
-    const line = lines[i]
-    const top = line.match(/^([A-Za-z0-9_]+):(?:\s*(.*))?$/)
-    if (!top) {
-      i += 1
-      continue
-    }
-
-    const key = top[1]
-    const value = top[2] || ''
-    if (value.trim()) {
-      result[key] = parseScalar(value)
-      i += 1
-      continue
-    }
-
-    const list = []
-    i += 1
-    while (i < lines.length && /^  - /.test(lines[i])) {
-      const itemLine = lines[i].replace(/^  - /, '')
-      const objectStart = itemLine.match(/^([A-Za-z0-9_]+):\s*(.*)$/)
-      if (objectStart) {
-        const item = {}
-        item[objectStart[1]] = parseScalar(objectStart[2])
-        i += 1
-        while (i < lines.length && /^    [A-Za-z0-9_]+:/.test(lines[i])) {
-          const child = lines[i].trim().match(/^([A-Za-z0-9_]+):\s*(.*)$/)
-          if (child) item[child[1]] = parseScalar(child[2])
-          i += 1
-        }
-        list.push(item)
-      } else {
-        list.push(parseScalar(itemLine))
-        i += 1
-      }
-    }
-
-    result[key] = list
-  }
-
-  return result
-}
-
-function parseScalar (value) {
-  const trimmed = String(value || '').trim()
-  if (!trimmed) return ''
-  if ((trimmed.startsWith('"') && trimmed.endsWith('"')) || (trimmed.startsWith("'") && trimmed.endsWith("'"))) {
-    return trimmed.slice(1, -1)
-  }
-  if (trimmed === 'true') return true
-  if (trimmed === 'false') return false
-  return trimmed
+export function parseFrontMatter (raw, filename) {
+  const block = raw.match(/^\uFEFF?---[ \t]*\r?\n([\s\S]*?)\r?\n---[ \t]*(?:\r?\n|$)/)
+  // Keep YAML dates as written, including nested history dates, independent of the build timezone.
+  return block ? load(block[1], { filename, schema: JSON_SCHEMA }) : null
 }
 
 function normalizePost (frontMatter, file) {
@@ -272,27 +216,30 @@ function compareDateDesc (a, b) {
   return String(b || '').localeCompare(String(a || ''))
 }
 
-function latestContentDate (posts) {
+function latestContentDate (posts, updates) {
   return posts.reduce(function (latest, post) {
-    const value = post.updated || post.date || ''
-    return value > latest ? value : latest
-  }, '')
+    if (post.date > latest) latest = post.date
+    return post.updated > latest ? post.updated : latest
+  }, updates[0]?.date || '')
 }
 
-function contains (post, keywords) {
-  const haystack = [
-    post.title,
-    post.description,
-    post.url,
-    post.tags.join(' '),
-    post.categories.join(' ')
-  ].join(' ').toLowerCase()
-  return keywords.some(function (keyword) {
-    return haystack.indexOf(String(keyword).toLowerCase()) >= 0
+function hasTopic (post, pattern) {
+  return post.tags.some(tag => pattern.test(tag)) || post.categories.some(category => pattern.test(category))
+}
+
+function isClaudeCode (post) {
+  return /\bClaude Code\b/i.test(post.title) || hasTopic(post, /^Claude Code$/i)
+}
+
+function gameStage (post) {
+  if (post.categories.includes('游戏理论')) return 0
+  if (post.categories.includes('游戏评测')) return 1
+  return 2
+}
+
+if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+  main().catch(function (error) {
+    console.error(error)
+    process.exitCode = 1
   })
 }
-
-main().catch(function (error) {
-  console.error(error)
-  process.exitCode = 1
-})

@@ -1,0 +1,26 @@
+nav#nav(aria-label="主导航")
+  span#blog-info
+    a.nav-site-title(href=url_for('/'))
+      if theme.nav.logo
+        img.site-icon(src=url_for(theme.nav.logo) alt="" width="34" height="34" loading="eager")
+      if theme.nav.display_title
+        span.site-name=config.title
+    if globalPageType === 'post' && theme.nav.display_post_title
+      a.nav-page-title(href=url_for('/') title=_p('post.back_to_home'))
+        span.site-name=(page.title || config.title)
+        span.site-name
+          i.fa-solid.fa-circle-arrow-left
+          span= '  ' + _p('post.back_to_home')
+  #menus
+    if theme.search.use
+      #search-button
+        button.site-page.social-icon.search(type="button" aria-label="搜索文章" title="搜索文章" aria-controls="local-search" aria-haspopup="dialog")
+          i.fas.fa-search.fa-fw(aria-hidden="true")
+          span= ' ' + _p('search.title')
+    if theme.menu
+      != partial('includes/header/menu_item', {}, {cache: true})
+      button#toggle-menu(type="button" aria-label="菜单" title="菜单" aria-controls="sidebar-menus" aria-expanded="false")
+        span.site-page
+          i.fas.fa-bars.fa-fw(aria-hidden="true")
+  noscript
+    a(href=url_for(config.archive_dir + '/')) 归档

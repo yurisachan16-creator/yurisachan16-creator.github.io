@@ -43,6 +43,9 @@
     if (!isHomePath(location.pathname)) return { eligible: false, reason: 'not-home', mode: source }
     if (options.reducedMotion) return { eligible: false, reason: 'reduced-motion', mode: source }
     if (options.saveData) return { eligible: false, reason: 'save-data', mode: source }
+    if (options.mobile && source === 'auto' && launchParam !== 'preview') {
+      return { eligible: false, reason: 'mobile-manual', mode: source }
+    }
     if (!options.webgl2) return { eligible: false, reason: 'no-webgl2', mode: source }
 
     if (source === 'replay') return { eligible: true, reason: 'replay', mode: 'replay' }
@@ -50,9 +53,8 @@
     if (!options.enabled) return { eligible: false, reason: 'disabled', mode: 'auto' }
 
     var seenResult = options.seenResult || { ok: true, seen: false }
-    if (!seenResult.ok) return { eligible: false, reason: 'storage-unavailable', mode: 'auto' }
-    if (seenResult.seen) return { eligible: false, reason: 'seen', mode: 'auto' }
-    return { eligible: true, reason: 'first-visit', mode: 'auto' }
+    const reason = !seenResult.ok ? 'storage-unavailable' : seenResult.seen ? 'seen' : 'first-visit'
+    return { eligible: reason === 'first-visit', reason: reason, mode: 'auto' }
   }
 
   /**
@@ -60,8 +62,9 @@
    * The bootstrap applies the accepted decision before it starts cleanup.
    */
   function decideFinalization (alreadyFinalized, outcome) {
-    if (alreadyFinalized) return { accepted: false, outcome: null }
-    return { accepted: true, outcome: outcome || 'fallback' }
+    return alreadyFinalized
+      ? { accepted: false, outcome: null }
+      : { accepted: true, outcome: outcome || 'fallback' }
   }
 
   function prioritizeLaunchParam (values) {

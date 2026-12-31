@@ -1,0 +1,24 @@
+-
+  const pageNumber = page.current > 1 ? ' · 第 ' + page.current + ' 页' : ''
+  const cardTitle = (page.type === '404' ? '404 · 页面没有找到' : pageTitle || config.title) + pageNumber
+  const cover = page.cover_type === 'img' ? page.cover : theme.index_img
+  const group = page.tag || page.category || page.archive || pageNumber
+  const summary = page.description || (group
+    ? cardTitle + ' · ' + page.posts.map(p => p.title).join('、')
+    : page.type === '404' ? '没有找到这个页面，可以返回首页或浏览文章归档。' : config.description)
+  const noIndex = globalPageType === '404' || page.path === '404.html'
+meta(name="robots" content=page.robots || (noIndex ? 'noindex, follow' : 'index, follow'))
+if theme.Open_Graph_meta.enable
+  -
+    const isArticle = globalPageType === 'post'
+    const options = {
+      type: isArticle ? 'article' : 'website',
+      title: cardTitle,
+      image: full_url_for(cover),
+      description: summary,
+      date: isArticle ? page.date : false,
+      updated: isArticle ? page.updated : false
+    }
+  != open_graph(Object.assign(options, theme.Open_Graph_meta.option))
+else
+  meta(name="description" content=truncate(summary, 150))

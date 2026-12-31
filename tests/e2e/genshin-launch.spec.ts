@@ -331,7 +331,7 @@ async function waitForCompletionCount (page: Page, expected: number) {
 }
 
 test.describe('Genshin launch integration', () => {
-  test('enabled homepage auto-mounts once per tab session', async ({ page }) => {
+  test('homepage opens on demand on mobile and auto-mounts once per desktop tab', async ({ page, isMobile }) => {
     await blockUnrelatedThirdParty(page)
     await isolateLive2DForLaunch(page)
     await installLaunchObservers(page)
@@ -345,8 +345,18 @@ test.describe('Genshin launch integration', () => {
     await page.goto('/', { waitUntil: 'domcontentloaded' })
 
     await expect(page.locator('meta[name="yurisa-launch-enabled"]')).toHaveAttribute('content', 'true')
-    await expect(page.locator('script[src^="/js/genshin-launch-policies.js"]')).toHaveAttribute('src', '/js/genshin-launch-policies.js?v=launch-v2')
-    await expect(page.locator('script[src^="/js/genshin-launch.js"]')).toHaveAttribute('src', '/js/genshin-launch.js?v=launch-v2')
+    await expect(page.locator('script[src^="/js/genshin-launch-policies.js"]')).toHaveAttribute('src', '/js/genshin-launch-policies.js?v=launch-v3')
+    await expect(page.locator('script[src^="/js/genshin-launch.js"]')).toHaveAttribute('src', '/js/genshin-launch.js?v=launch-v3')
+    if (isMobile) {
+      await expectPageUnlocked(page)
+      await expect(page.locator('#genshin-launch-replay-btn')).toBeEnabled()
+      expect(launchRequests).toHaveLength(0)
+      await page.locator('#genshin-launch-replay-btn').dispatchEvent('click')
+      await expect(page.locator(HOST_SELECTOR)).toHaveAttribute('data-phase', 'ready')
+      expect(launchRequests.some(url => url.includes('/assets/launch/manifest.json'))).toBe(true)
+      expect(await page.evaluate(() => sessionStorage.getItem('yurisa_launch_seen_v2'))).toBeNull()
+      return
+    }
     await expect(page.locator(HOST_SELECTOR)).toBeVisible()
     await expect(page.locator(HOST_SELECTOR)).toHaveAttribute('data-phase', 'ready', { timeout: 5_000 })
     await expect(page.locator('#body-wrap')).toHaveAttribute('inert', '')
