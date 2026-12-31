@@ -1,5 +1,37 @@
 # Changelog
 
+## [0.3.0](https://github.com/yurisachan16-creator/yurisachan16-creator.github.io/compare/v0.2.0...v0.3.0) (2026-12-31)
+
+
+### Features
+
+* **site:** add Genshin-style Three.js launch experience ([#27](https://github.com/yurisachan16-creator/yurisachan16-creator.github.io/issues/27)) ([9899ee5](https://github.com/yurisachan16-creator/yurisachan16-creator.github.io/commit/9899ee5664e98c72900a852a84a35e77231c69e4))
+* **site:** enable Genshin launch experience ([#28](https://github.com/yurisachan16-creator/yurisachan16-creator.github.io/issues/28)) ([122f490](https://github.com/yurisachan16-creator/yurisachan16-creator.github.io/commit/122f490241897dde1242a30bbf948b2789cbede7))
+* **site:** optimize mobile reading, navigation and content discovery ([#32](https://github.com/yurisachan16-creator/yurisachan16-creator.github.io/issues/32)) ([a1d2eae](https://github.com/yurisachan16-creator/yurisachan16-creator.github.io/commit/a1d2eaeff690e340f93654d966a5c265d46bf2e8))
+
+
+### Content
+
+* **article:** 发布并置顶 2026 总结与 2027 展望 ([#30](https://github.com/yurisachan16-creator/yurisachan16-creator.github.io/issues/30)) ([75acba0](https://github.com/yurisachan16-creator/yurisachan16-creator.github.io/commit/75acba041c251f445d0dd4126d722855c0f6f951))
+* publish GitHub Actions billing incident ([5a217b4](https://github.com/yurisachan16-creator/yurisachan16-creator.github.io/commit/5a217b4961f26a1f73999a437c42593e002d108a))
+
+
+### Fixes
+
+* **ci:** run Playwright gates on supported Ubuntu 24.04 ([#31](https://github.com/yurisachan16-creator/yurisachan16-creator.github.io/issues/31)) ([7fa9666](https://github.com/yurisachan16-creator/yurisachan16-creator.github.io/commit/7fa966695445304ec5c5562b6be706862d494a83))
+* **site:** bust launch bootstrap cache ([#29](https://github.com/yurisachan16-creator/yurisachan16-creator.github.io/issues/29)) ([4f6fa78](https://github.com/yurisachan16-creator/yurisachan16-creator.github.io/commit/4f6fa787bd5261a7ebc32af5733ac4fe59ef5ec3))
+* **site:** skip turnstile widget without site key ([#26](https://github.com/yurisachan16-creator/yurisachan16-creator.github.io/issues/26)) ([eb08529](https://github.com/yurisachan16-creator/yurisachan16-creator.github.io/commit/eb0852959c66613f9c3d23008606b83b7bc9d2f9))
+
+
+### Performance
+
+* **site:** improve mobile loading and controls ([#24](https://github.com/yurisachan16-creator/yurisachan16-creator.github.io/issues/24)) ([dc4d43a](https://github.com/yurisachan16-creator/yurisachan16-creator.github.io/commit/dc4d43ad097912c6b5c02f744a166c79a430d34a))
+
+
+### Infra
+
+* gate macOS visual regression behind manual approval ([4f75b88](https://github.com/yurisachan16-creator/yurisachan16-creator.github.io/commit/4f75b88f93d98d690a22d579aecd5bbf9d9820eb))
+
 ## [0.2.0](https://github.com/yurisachan16-creator/yurisachan16-creator.github.io/compare/v0.1.0...v0.2.0) (2026-06-05)
 
 
