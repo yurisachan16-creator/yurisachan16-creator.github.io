@@ -138,26 +138,23 @@ test.describe('Genshin launch release gates', () => {
         __launchReleaseTiming?: { hostAt?: number, skipAt?: number }
       }
       target.__launchReleaseTiming = {}
-      const start = () => {
-        const observer = new MutationObserver(() => {
-          const host = document.querySelector('.yurisa-launch')
-          const skip = document.querySelector<HTMLButtonElement>('[data-action="skip"]')
-          if (host && target.__launchReleaseTiming?.hostAt === undefined) {
-            target.__launchReleaseTiming.hostAt = performance.now()
-          }
-          if (skip && !skip.hidden && target.__launchReleaseTiming?.skipAt === undefined) {
-            target.__launchReleaseTiming.skipAt = performance.now()
-          }
-        })
-        observer.observe(document.documentElement, {
-          attributes: true,
-          childList: true,
-          subtree: true,
-          attributeFilter: ['hidden']
-        })
-      }
-      if (document.documentElement) start()
-      else document.addEventListener('DOMContentLoaded', start, { once: true })
+      // The shell mounts before DOMContentLoaded. Observe document even when
+      // the parser has not created <html> yet, or slow scripts skew hostAt.
+      const observer = new MutationObserver(() => {
+        const host = document.querySelector('.yurisa-launch')
+        if (!host) return
+        if (target.__launchReleaseTiming?.hostAt === undefined) {
+          target.__launchReleaseTiming.hostAt = performance.now()
+        }
+        const skip = host.querySelector<HTMLButtonElement>('[data-action="skip"]')
+        if (skip && !skip.hidden && target.__launchReleaseTiming?.skipAt === undefined) {
+          target.__launchReleaseTiming.skipAt = performance.now()
+          observer.disconnect()
+        }
+      })
+      observer.observe(document, {
+        attributes: true, childList: true, subtree: true, attributeFilter: ['hidden']
+      })
     })
     await page.route(MANIFEST_ROUTE, async route => {
       // Keep the request pending well beyond the two-second Skip contract.

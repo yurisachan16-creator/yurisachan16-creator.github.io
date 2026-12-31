@@ -1,5 +1,5 @@
 # --------------------------------------
-# Butterfly 主题配置文件 (v4.12.0)
+# Butterfly 主题配置文件 (v5)
 # 文档: https://butterfly.js.org/
 # --------------------------------------
 
@@ -7,7 +7,7 @@
 
 # 导航栏设置
 nav:
-  logo: /img/pixel-logo.png  # 建议填入一个像素画的小图标
+  logo: /img/pixel-mark.webp
   display_title: true
   fixed: true
 
@@ -22,12 +22,12 @@ menu:
   关于: /about/ || fas fa-heart
 
 # 代码块设置
-highlight_theme: darker
-highlight_copy: true
-highlight_lang: true
-highlight_shrink: false
-highlight_height_limit: 400
-code_word_wrap: false
+code_blocks:
+  theme: darker
+  copy: true
+  language: true
+  shrink: false
+  word_wrap: false
 
 # 社交图标
 social:
@@ -39,26 +39,26 @@ favicon: /img/pixel-logo.png
 
 # 头像设置
 avatar:
-  img: /img/avatar.jpg
+  img: /img/avatar.webp
   effect: false
 
 # 禁用顶部图片
 disable_top_img: false
 
 # 首页顶部图片 - 设置一张漂亮的Banner图
-index_img: /img/pixel-banner.png
+index_img: /img/pixel-banner.webp
 
 # 默认顶部图片
-default_top_img: /img/pixel-bg.png
+default_top_img: /img/pixel-bg.webp
 
 # 归档页顶部图片
-archive_img: /img/pixel-bg.png
+archive_img: /img/pixel-bg.webp
 
 # 标签页顶部图片
-tag_img: /img/pixel-bg.png
+tag_img: /img/pixel-bg.webp
 
 # 分类页顶部图片
-category_img: /img/pixel-bg.png
+category_img: /img/pixel-bg.webp
 
 # 文章封面设置
 cover:
@@ -67,18 +67,18 @@ cover:
   archives_enable: true
   position: both
   default_cover:
-    - https://i.loli.net/2020/05/01/gkihqEjXxJ5UZ1C.jpg
+    - /img/pixel-bg.webp
 
 # 替换无法显示的图片
 error_img:
-  flink: /img/friend_404.gif
-  post_page: /img/404.jpg
+  flink: /img/avatar.webp
+  post_page: /img/pixel-bg.webp
 
 # 404 页面
 error_404:
   enable: true
   subtitle: '页面没有找到'
-  background: url(/img/pixel-bg.png) repeat
+  background: /img/pixel-bg.webp
 
 # 文章元数据
 post_meta:
@@ -158,7 +158,7 @@ footer:
   owner:
     enable: true
     since: 2025
-  custom_text: <p>🎉 欢迎来到 Yurisachan 的小站</p>
+  custom_text: <a href="/atom.xml" target="_blank" rel="noopener">订阅 Atom</a> · <a href="/credits/">素材与致谢</a>
   copyright: true
 
 # 侧边栏设置
@@ -182,7 +182,7 @@ aside:
       link: https://github.com/yurisachan16-creator
   card_announcement:
     enable: true
-    content: 博客已启用正式版本发布与文章更新记录。
+    content: 文章修订说明收录在「最近更新」。
   card_recent_post:
     enable: true
     limit: 5
@@ -253,10 +253,11 @@ busuanzi:
   page_pv: true
 
 # 搜索设置
-local_search:
-  enable: true
-  preload: false
-  CDN:
+search:
+  use: local_search
+  placeholder: 搜索文章标题或正文
+  local_search:
+    preload: false
 
 # 分享
 share:
@@ -271,8 +272,8 @@ theme_color:
   paginator: "#00c4b6"
   button_hover: "#FF7242"
   text_selection: "#00c4b6"
-  link_color: "#99a9bf"
-  meta_color: "#858585"
+  link_color: "#155b82"
+  meta_color: "#596574"
   hr_color: "#A4D8FA"
   code_foreground: "#F47466"
   code_background: "rgba(27, 31, 35, .05)"
@@ -294,12 +295,12 @@ beautify:
 font:
   global-font-size: 16px
   code-font-size: 14px
-  font-family: "'Zpix', 'Press Start 2P', sans-serif"
-  code-font-family: "'Zpix', 'Courier New', monospace"
+  font-family: "system-ui, -apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif"
+  code-font-family: "ui-monospace, Menlo, Consolas, monospace"
 
 # 加载动画
 preloader:
-  enable: true
+  enable: false
   source: 1
   pace_css_url:
 
@@ -321,6 +322,7 @@ pjax:
 # 图片懒加载
 lazyload:
   enable: true
+  native: true
   field: site
   placeholder:
   blur: false
@@ -335,10 +337,18 @@ pwa:
   mask_icon:
 
 # Open Graph
-Open_Graph_meta: true
+Open_Graph_meta:
+  enable: true
+  option:
+    twitter_card: summary_large_image
+structured_data:
+  enable: true
 
 # CDN 设置
 CDN:
+  option:
+    fontawesome: /vendor/fa/css/all.min.css
+    pjax: /vendor/pjax/pjax.min.js
   # 主题内部文件
   main_css:
   main:
@@ -412,8 +422,8 @@ inject:
     # bootstrap 同步执行且不引入 Three.js，确保首帧前完成资格判定。
     - <meta name="yurisa-launch-enabled" content="true">
     - <link rel="stylesheet" href="/css/genshin-launch.css">
-    - <script src="/js/genshin-launch-policies.js?v=launch-v2"></script>
-    - <script src="/js/genshin-launch.js?v=launch-v2"></script>
+    - <script src="/js/genshin-launch-policies.js?v=launch-v3"></script>
+    - <script src="/js/genshin-launch.js?v=launch-v3"></script>
     # 风格切换首屏状态：尽早设置 html[data-style]，减少换肤闪烁
     - |
       <script>
@@ -432,8 +442,6 @@ inject:
     - <meta name="color-scheme" content="light dark">
     # 引入 custom.css (里面包含了字体和多彩云朵背景的样式)
     - <link rel="stylesheet" href="/css/custom.css">
-    # 引入 NES.css 像素库
-    - <link href="https://unpkg.com/nes.css@2.3.0/css/nes.min.css" rel="stylesheet" />
     # 风格预设覆盖层
     - <link rel="stylesheet" href="/css/theme-preset.css">
     # 博客功能页与阅读记忆
@@ -476,26 +484,19 @@ inject:
   bottom:
     # 1. 引入云朵背景JS (自动创建背景元素并检测页面类型)
     - <script src="/js/cloud-bg.js"></script>
+    - <script src="/js/site-navigation.js" defer></script>
 
-    # 2. APlayer 音乐播放器 CDN 资源
-    - <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/aplayer/dist/APlayer.min.css">
-    - <script src="https://cdn.jsdelivr.net/npm/aplayer/dist/APlayer.min.js"></script>
-    - <script src="https://cdn.jsdelivr.net/npm/meting@2/dist/Meting.min.js"></script>
-
-    # 3. Turnstile（评论防刷）
-    - <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
-
-    # 4. 自定义音乐播放器（侧边抽屉 + rightside 入口）
+    # 2. 自定义音乐播放器（原生 Audio，点击后读取歌单）
     - <script src="/js/music-player.js"></script>
 
-    # 5. 一键风格切换按钮
+    # 3. 一键风格切换按钮
     - <script src="/js/style-switcher.js"></script>
 
-    # 6. 动态博客前端脚本（评论/点赞/阅读量）
+    # 4. 动态博客前端脚本（评论/点赞/阅读量）
     - <script src="/js/dynamic-blog.js"></script>
 
-    # 7. 稍后读、收藏和阅读历史
+    # 5. 稍后读、收藏和阅读历史
     - <script src="/js/reading-memory.js"></script>
 
-    # 8. Live2D 看板娘（本地 widget dist + 博客桥接层）
+    # 6. Live2D 看板娘（本地 widget dist + 博客桥接层）
     - <script src="/js/live2d-assistant.js"></script>

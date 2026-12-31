@@ -1,7 +1,7 @@
 ﻿---
 title: Hexo Butterfly 主题：从零打造侧边栏音乐播放器
 date: 2026-02-14 12:00:00
-updated: 2026-02-14 12:00:00
+updated: 2027-01-01 01:20:00
 tags:
   - 博客
   - Hexo
@@ -13,14 +13,17 @@ cover: /2026/02/14/butterfly-music-player-tutorial/cover.jpeg
 description: 不修改主题源码，用纯 JS 动态注入的方式为 Butterfly 主题添加一个侧边抽屉音乐播放器，支持本地音频文件 (mp3/ogg/wav/aac/m4a/opus/flac) + 网易云歌单双源播放。
 permalink: /2026/02/14/butterfly-music-player-tutorial/
 top_img: false
-article_version: 1.0.0
+article_version: 1.0.1
 article_history:
+  - version: 1.0.1
+    date: 2027-01-01
+    summary: 去掉正文中重复的文章标题，保留原标题锚点
   - version: 1.0.0
     date: 2026-02-14
     summary: 首次发布
 ---
 
-# Hexo Butterfly 主题：从零打造侧边栏音乐播放器
+<div id="Hexo-Butterfly-主题：从零打造侧边栏音乐播放器"></div>
 
 想给博客加个音乐播放器，但你可能会遇到一个棘手的问题——Butterfly 主题的 `sync-themes.mjs` 脚本在每次 `npm install` 时会**完全重置** `themes/butterfly/` 目录，导致所有对 pug 模板的修改都被覆盖。
 

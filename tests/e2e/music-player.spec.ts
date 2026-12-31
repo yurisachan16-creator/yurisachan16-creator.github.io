@@ -37,7 +37,7 @@ async function mockNeteasePlaylist (page) {
 async function openHome (page) {
   await mockNeteasePlaylist(page)
   await page.goto('/?launch=off', { waitUntil: 'domcontentloaded' })
-  await page.waitForSelector('#music-player-btn')
+  await page.waitForSelector('#music-player-btn', { state: 'attached' })
 }
 
 async function showRightside (page) {
@@ -62,10 +62,15 @@ test.describe('音乐播放器 E2E 测试', () => {
     await showRightside(page)
 
     const btn = page.locator('#music-player-btn')
-    await expect(btn).toBeAttached()
+    await expect(btn).toBeVisible()
     // 图标正确
     await expect(btn.locator('i.fas.fa-music')).toBeAttached()
     await expect(page.locator('#music-drawer')).toHaveCount(0)
+    await btn.click()
+    await expect(page.locator('#music-drawer')).toHaveClass(/open/)
+    await page.keyboard.press('Escape')
+    await expect(page.locator('#music-drawer')).not.toHaveClass(/open/)
+    await expect(btn).toBeFocused()
   })
 
   /* === 抽屉开关 === */

@@ -1,0 +1,9 @@
+.error-content
+  .error-img
+    img(src=url_for(theme.error_404.background || theme.default_top_img) alt="")
+  .error-info
+    .error_title 404
+    .error_subtitle= theme.error_404.subtitle || _p('error404')
+    .error-links
+      a(href=url_for('/')) 返回首页
+      a(href=url_for(config.archive_dir + '/')) 文章归档

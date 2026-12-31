@@ -32,8 +32,8 @@ article_history:
 
 ## 试玩与截图
 
-{% asset_img gameplay-1.png "战斗界面截图" class="full-width" %}
-{% asset_img gameplay-2.png "升级面板截图" class="full-width" %}
+{% asset_img full-width gameplay-1.png "战斗界面截图" %}
+{% asset_img full-width gameplay-2.png "升级面板截图" %}
 
 ## 试玩与源码说明
 

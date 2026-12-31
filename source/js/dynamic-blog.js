@@ -10,6 +10,30 @@
   var VIEW_TTL_MS = 6 * 60 * 60 * 1000
   var ANON_ID_KEY = 'dynamic_blog_anon_id'
   var TOKEN_KEY = 'dynamic_blog_token'
+  var widgetId
+  var turnstileReady
+
+  function loadTurnstile () {
+    if (!turnstileReady) {
+      turnstileReady = new Promise(function (resolve, reject) {
+        if (window.turnstile) return window.turnstile.ready(resolve)
+        var script = document.createElement('script')
+        script.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit'
+        script.async = true
+        script.onload = function () {
+          if (window.turnstile) window.turnstile.ready(resolve)
+          else reject(new Error('验证组件未就绪'))
+        }
+        script.onerror = function () {
+          turnstileReady = null
+          script.remove()
+          reject(new Error('验证组件加载失败，请刷新重试'))
+        }
+        document.head.appendChild(script)
+      })
+    }
+    return turnstileReady
+  }
 
   function getMeta (name) {
     var el = document.querySelector('meta[name="' + name + '"]')
@@ -117,7 +141,6 @@
       var key = 'db_view_' + slug
       var ts = parseInt(localStorage.getItem(key) || '0', 10)
       if (Date.now() - ts < VIEW_TTL_MS) return false
-      localStorage.setItem(key, String(Date.now()))
       return true
     } catch (_) {
       return true
@@ -131,30 +154,31 @@
         '<span class="db-badge">阅读 <strong id="db-views">0</strong></span>' +
         '<span class="db-badge">点赞 <strong id="db-likes">0</strong></span>' +
         '<span class="db-badge">评论 <strong id="db-comments-count">0</strong></span>' +
-        '<button id="db-like-btn" class="db-like-btn" type="button">点赞</button>' +
+        '<button id="db-like-btn" class="db-like-btn" aria-pressed="false" type="button">点赞</button>' +
       '</div>' +
       '<div class="db-comments">' +
         '<h4>评论</h4>' +
         '<div id="db-comment-list">加载中...</div>' +
+        '<button type="button" class="db-more" hidden>加载更多评论</button>' +
         '<form id="db-comment-form">' +
           '<div class="db-form-row">' +
-            '<input id="db-nickname" name="nickname" maxlength="40" placeholder="昵称（必填）" required />' +
-            '<input id="db-email" name="email" maxlength="80" placeholder="邮箱（可选，仅用于头像hash）" />' +
+            '<input id="db-nickname" name="nickname" autocomplete="nickname" aria-label="昵称" maxlength="40" placeholder="昵称（必填）" required />' +
+            '<input id="db-email" name="email" type="email" autocomplete="email" aria-label="邮箱（可选）" maxlength="80" placeholder="邮箱（可选）" />' +
           '</div>' +
-          '<textarea id="db-content" name="content" minlength="2" maxlength="1200" placeholder="写下你的评论..." required></textarea>' +
+          '<textarea id="db-content" name="content" aria-label="评论内容" minlength="2" maxlength="1200" placeholder="写下你的评论..." required></textarea>' +
           '<div id="db-turnstile"></div>' +
           '<div class="db-form-actions">' +
             '<button class="db-submit-btn" type="submit">发布评论</button>' +
             '<a id="db-login-link" class="db-login-link" href="#" rel="nofollow">GitHub 登录（可选）</a>' +
-            '<span id="db-msg"></span>' +
+            '<span id="db-msg" role="status"></span>' +
           '</div>' +
         '</form>' +
       '</div>'
   }
 
-  function renderComments (listEl, comments) {
+  function renderComments (listEl, comments, append) {
     if (!comments || !comments.length) {
-      listEl.innerHTML = '<p>还没有评论，来抢沙发吧。</p>'
+      if (!append) listEl.innerHTML = '<p>还没有评论，来抢沙发吧。</p>'
       return
     }
     var html = ''
@@ -165,7 +189,8 @@
           '<div class="db-comment-content">' + escapeHtml(c.content || '') + '</div>' +
         '</div>'
     })
-    listEl.innerHTML = html
+    if (append) listEl.insertAdjacentHTML('beforeend', html)
+    else listEl.innerHTML = html
   }
 
   function initDynamicBlog () {
@@ -177,7 +202,7 @@
     var existed = document.getElementById(PANEL_ID)
     if (existed) existed.remove()
 
-    var target = document.querySelector('#post-comment') || document.querySelector('#article-container')
+    var target = document.querySelector('#post-comment') || document.querySelector('#post .post-route') || document.querySelector('#article-container')
     if (!target) return
 
     injectStyleOnce()
@@ -196,6 +221,9 @@
     var likeBtn = document.getElementById('db-like-btn')
     var commentListEl = document.getElementById('db-comment-list')
     var commentForm = document.getElementById('db-comment-form')
+    var submit = commentForm.querySelector('.db-submit-btn')
+    var more = panel.querySelector('.db-more')
+    var cursor
     var msgEl = document.getElementById('db-msg')
     var loginLink = document.getElementById('db-login-link')
     var turnstileWrap = document.getElementById('db-turnstile')
@@ -206,8 +234,14 @@
 
     var turnstileSiteKey = getMeta('turnstile-site-key')
     if (turnstileSiteKey && turnstileWrap) {
-      turnstileWrap.classList.add('cf-turnstile')
-      turnstileWrap.setAttribute('data-sitekey', turnstileSiteKey)
+      submit.disabled = true
+      loadTurnstile().then(function () {
+        if (!panel.isConnected) return
+        widgetId = window.turnstile.render(turnstileWrap, { sitekey: turnstileSiteKey, size: 'flexible' })
+        submit.disabled = false
+      }).catch(function (err) {
+        msgEl.textContent = err.message
+      })
     } else if (turnstileWrap) {
       turnstileWrap.style.display = 'none'
     }
@@ -218,48 +252,75 @@
         likesEl.textContent = String(data.likes || 0)
         commentsCountEl.textContent = String(data.comments || 0)
         likeBtn.classList.toggle('liked', !!data.likedByMe)
+        likeBtn.setAttribute('aria-pressed', String(!!data.likedByMe))
         likeBtn.textContent = data.likedByMe ? '已点赞' : '点赞'
-      }).catch(function () {})
-    }
-
-    function loadComments () {
-      return jsonFetch(apiBase + '/posts/' + safeSlug + '/comments').then(function (data) {
-        renderComments(commentListEl, data.comments || [])
-      }).catch(function (err) {
-        commentListEl.innerHTML = '<p>评论加载失败：' + escapeHtml(err.message) + '</p>'
+      }).catch(function () {
+        viewsEl.textContent = likesEl.textContent = commentsCountEl.textContent = '暂无数据'
       })
     }
 
+    function loadComments (append) {
+      more.disabled = true
+      var suffix = append ? '?cursor=' + encodeURIComponent(cursor) : ''
+      return jsonFetch(apiBase + '/posts/' + safeSlug + '/comments' + suffix).then(function (data) {
+        renderComments(commentListEl, data.comments || [], append)
+        cursor = data.nextCursor
+        more.hidden = !cursor
+        more.textContent = '加载更多评论'
+      }).catch(function (err) {
+        if (!append) commentListEl.textContent = '评论加载失败：' + err.message
+        more.hidden = false
+        more.textContent = '重新加载'
+      }).finally(function () {
+        more.disabled = false
+      })
+    }
+    more.addEventListener('click', function () { loadComments(!!cursor) })
+
     if (shouldSendView(slug)) {
-      jsonFetch(apiBase + '/posts/' + safeSlug + '/view', { method: 'POST' }).catch(function () {})
+      jsonFetch(apiBase + '/posts/' + safeSlug + '/view', { method: 'POST' }).then(function () {
+        localStorage.setItem('db_view_' + slug, String(Date.now()))
+      }).catch(function () {})
     }
 
     likeBtn.addEventListener('click', function () {
+      likeBtn.disabled = true
       jsonFetch(apiBase + '/posts/' + safeSlug + '/like', {
         method: 'POST',
         body: JSON.stringify({ action: 'toggle' })
       }).then(function (data) {
         likesEl.textContent = String(data.likes || 0)
         likeBtn.classList.toggle('liked', !!data.liked)
+        likeBtn.setAttribute('aria-pressed', String(!!data.liked))
         likeBtn.textContent = data.liked ? '已点赞' : '点赞'
       }).catch(function (err) {
         msgEl.textContent = err.message || '点赞失败'
+      }).finally(function () {
+        likeBtn.disabled = false
       })
     })
 
     commentForm.addEventListener('submit', function (e) {
       e.preventDefault()
+      if (submit.disabled) return
       msgEl.textContent = ''
       var nickname = (document.getElementById('db-nickname').value || '').trim()
       var email = (document.getElementById('db-email').value || '').trim()
-      var content = (document.getElementById('db-content').value || '').trim()
-      var turnstileResponseEl = document.querySelector('[name="cf-turnstile-response"]')
+      var input = commentForm.elements.content
+      var content = input.value.trim()
+      var turnstileResponseEl = commentForm.querySelector('[name="cf-turnstile-response"]')
       var turnstileToken = turnstileResponseEl ? turnstileResponseEl.value : ''
       if (!nickname || !content) {
         msgEl.textContent = '昵称和评论内容不能为空'
         return
       }
 
+      if (turnstileSiteKey && !turnstileToken) {
+        msgEl.textContent = '请先完成验证'
+        return
+      }
+      submit.disabled = true
+      msgEl.textContent = '正在提交…'
       jsonFetch(apiBase + '/posts/' + safeSlug + '/comments', {
         method: 'POST',
         body: JSON.stringify({
@@ -269,11 +330,13 @@
           turnstileToken: turnstileToken
         })
       }).then(function () {
-        document.getElementById('db-content').value = ''
+        if (input.value.trim() === content) input.value = ''
         msgEl.textContent = '评论已提交，等待审核后展示'
-        return Promise.all([loadMetrics(), loadComments()])
       }).catch(function (err) {
         msgEl.textContent = err.message || '评论提交失败'
+      }).finally(function () {
+        submit.disabled = false
+        if (panel.isConnected && widgetId != null) window.turnstile.reset(widgetId)
       })
     })
 
@@ -288,6 +351,10 @@
   }
 
   document.addEventListener('pjax:complete', function () {
+    if (widgetId != null) {
+      window.turnstile.remove(widgetId)
+      widgetId = null
+    }
     initDynamicBlog()
   })
 })()

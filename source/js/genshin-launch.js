@@ -265,6 +265,7 @@
         source: source,
         location: location,
         enabled: readEnabledMeta(document),
+        mobile: window.innerWidth <= 768 || !!(window.matchMedia && window.matchMedia('(pointer: coarse)').matches),
         reducedMotion: hasReducedMotion(window),
         saveData: hasSaveData(navigator),
         get webgl2 () { return getWebGL2Support() },

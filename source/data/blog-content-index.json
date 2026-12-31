@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-31",
+  "generatedAt": "2027-01-01",
   "posts": [
     {
       "title": "第一次离开广东，我去了上海做游戏｜2026 总结与 2027 展望",
@@ -328,13 +328,45 @@
       "source": "source/_posts/2026/2026-02-24-root-phone-banking.md"
     },
     {
+      "title": "Hexo Butterfly 主题：从零打造侧边栏音乐播放器",
+      "url": "/2026/02/14/butterfly-music-player-tutorial/",
+      "date": "2026-02-14",
+      "updated": "2027-01-01",
+      "description": "不修改主题源码，用纯 JS 动态注入的方式为 Butterfly 主题添加一个侧边抽屉音乐播放器，支持本地音频文件 (mp3/ogg/wav/aac/m4a/opus/flac) + 网易云歌单双源播放。",
+      "tags": [
+        "博客",
+        "Hexo",
+        "Butterfly",
+        "教程"
+      ],
+      "categories": [
+        "博客搭建"
+      ],
+      "articleVersion": "1.0.1",
+      "articleHistory": [
+        {
+          "version": "1.0.1",
+          "date": "2027-01-01",
+          "summary": "去掉正文中重复的文章标题，保留原标题锚点"
+        },
+        {
+          "version": "1.0.0",
+          "date": "2026-02-14",
+          "summary": "首次发布"
+        }
+      ],
+      "source": "source/_posts/2026/2026-02-14-butterfly-music-player-tutorial.md"
+    },
+    {
       "title": "类幸存者游戏：从玩法循环到数值设计的实战总结",
       "url": "/2026/02/09/lei-xing-cun-zhe-you-xi/",
       "date": "2026-02-09",
       "updated": "2026-02-09",
       "description": "本文拆解类幸存者游戏的玩法循环，分享数值与关卡节奏调优经验",
       "tags": [
-        "[ survivor-like, 数值设计, 游戏策划 ]"
+        "survivor-like",
+        "数值设计",
+        "游戏策划"
       ],
       "categories": [
         "游戏开发"
@@ -348,6 +380,64 @@
         }
       ],
       "source": "source/_posts/2026/2026-02-09-lei-xing-cun-zhe-you-xi.md"
+    },
+    {
+      "title": "崩坏：星穹铁道深度游戏分析",
+      "url": "/2025/11/26/honkai-star-rail-analysis/",
+      "date": "2025-11-26",
+      "updated": "2027-01-01",
+      "description": "深度拆解崩坏：星穹铁道的核心体验、玩法设计与游戏循环机制。",
+      "tags": [
+        "游戏设计",
+        "崩坏星穹铁道",
+        "深度分析"
+      ],
+      "categories": [
+        "游戏评测"
+      ],
+      "articleVersion": "1.0.1",
+      "articleHistory": [
+        {
+          "version": "1.0.1",
+          "date": "2027-01-01",
+          "summary": "修复目录跳转，调整标题层级和配图位置，补充图片说明"
+        },
+        {
+          "version": "1.0.0",
+          "date": "2025-11-26",
+          "summary": "首次发布"
+        }
+      ],
+      "source": "source/_posts/2025/2025-11-26-honkai-star-rail-analysis.md"
+    },
+    {
+      "title": "从巴特尔到 Nice Yee，深入解析玩家动机模型",
+      "url": "/2025/11/26/player-model/",
+      "date": "2025-11-26",
+      "updated": "2027-01-01",
+      "description": "深度探讨玩家分类，解析巴特尔模型与八大核心驱动力。",
+      "tags": [
+        "游戏设计",
+        "玩家心理学",
+        "巴特尔模型"
+      ],
+      "categories": [
+        "游戏理论"
+      ],
+      "articleVersion": "1.0.1",
+      "articleHistory": [
+        {
+          "version": "1.0.1",
+          "date": "2027-01-01",
+          "summary": "修复目录跳转，去掉重复标题和图片占位提示，补充图片说明"
+        },
+        {
+          "version": "1.0.0",
+          "date": "2025-11-26",
+          "summary": "首次发布"
+        }
+      ],
+      "source": "source/_posts/2025/2025-11-26-player-model.md"
     },
     {
       "title": "欢迎来到我的博客！",
@@ -448,7 +538,7 @@
     {
       "id": "future-master",
       "title": "罗大佑《未来的主人翁》系列",
-      "summary": "按总序、索引和单曲长文推进，重读一张唱片里的时代问题。",
+      "summary": "先读总序，再按唱片曲序读单曲长文，看看罗大佑怎样追问未来。",
       "accent": "#ee9ab3",
       "keywords": [
         "罗大佑",
@@ -530,7 +620,7 @@
     {
       "id": "blog-building",
       "title": "博客搭建与 Cloudflare 路线",
-      "summary": "从 Butterfly 主题体验到 Cloudflare 域名、Pages 和 Worker 动态接口。",
+      "summary": "从博客的第一篇文章读起，给 Butterfly 加上播放器，再把域名接到 Cloudflare Pages。",
       "accent": "#76bea7",
       "keywords": [
         "Hexo",
@@ -542,6 +632,36 @@
       "entries": [
         {
           "step": 1,
+          "title": "欢迎来到我的博客！",
+          "url": "/2025/11/25/my-first-blog/",
+          "date": "2025-11-25",
+          "description": "这是博客的起点文章，记录站点从初次搭建到进入正式版本管理阶段的变化。",
+          "tags": [
+            "博客",
+            "开始"
+          ],
+          "categories": [
+            "生活"
+          ]
+        },
+        {
+          "step": 2,
+          "title": "Hexo Butterfly 主题：从零打造侧边栏音乐播放器",
+          "url": "/2026/02/14/butterfly-music-player-tutorial/",
+          "date": "2026-02-14",
+          "description": "不修改主题源码，用纯 JS 动态注入的方式为 Butterfly 主题添加一个侧边抽屉音乐播放器，支持本地音频文件 (mp3/ogg/wav/aac/m4a/opus/flac) + 网易云歌单双源播放。",
+          "tags": [
+            "博客",
+            "Hexo",
+            "Butterfly",
+            "教程"
+          ],
+          "categories": [
+            "博客搭建"
+          ]
+        },
+        {
+          "step": 3,
           "title": "我把博客换到了 yurisa.top",
           "url": "/2026/05/26/cloudflare-short-domain-blog/",
           "date": "2026-05-26",
@@ -561,14 +681,13 @@
     {
       "id": "ai-tools",
       "title": "AI 工具与 Web 搜索路线",
-      "summary": "聚焦 AI 工具、MCP、搜索和开发工作流里的系统拆解。",
+      "summary": "先用 MCP 给 Agent 接入联网搜索，再看多 Agent 协作怎样放大 CI 成本。",
       "accent": "#b78bec",
       "keywords": [
-        "AI",
+        "AI Agent",
         "MCP",
         "WebSearch",
-        "工具",
-        "架构设计"
+        "GitHub Actions"
       ],
       "entries": [
         {
@@ -590,39 +709,6 @@
         },
         {
           "step": 2,
-          "title": "我把博客换到了 yurisa.top",
-          "url": "/2026/05/26/cloudflare-short-domain-blog/",
-          "date": "2026-05-26",
-          "description": "记录一次把 Hexo 博客从 Cloudflare Pages 默认域名换到 yurisa.top 的过程，包括买域名、改 Nameserver、绑定 Pages、自定义 API 子域名，以及中间踩到的几个坑。",
-          "tags": [
-            "博客",
-            "Hexo",
-            "Cloudflare",
-            "域名"
-          ],
-          "categories": [
-            "博客搭建"
-          ]
-        },
-        {
-          "step": 3,
-          "title": "罗大佑《未来的主人翁》：儿童、债务和上一代的亏欠",
-          "url": "/music/luo-dayou-future-master/05-weilai-de-zhurenweng/",
-          "date": "2026-05-29",
-          "description": "重读罗大佑《未来的主人翁》标题曲，分析它怎样把儿童、未来、教育、社会责任和上一代的亏欠写成整张专辑的核心审问。",
-          "tags": [
-            "罗大佑",
-            "未来的主人翁",
-            "华语流行音乐",
-            "台湾流行音乐",
-            "专辑考证"
-          ],
-          "categories": [
-            "音乐札记"
-          ]
-        },
-        {
-          "step": 4,
           "title": "GitHub Actions 半夜尝试扣我 50 美元，顺手记录一下这次 macOS Runner 踩坑",
           "url": "/2026/08/09/github-actions-accidental-charge/",
           "date": "2026-08-09",
@@ -637,28 +723,13 @@
           "categories": [
             "技术研究"
           ]
-        },
-        {
-          "step": 5,
-          "title": "第一次离开广东，我去了上海做游戏｜2026 总结与 2027 展望",
-          "url": "/2026/12/31/2026-year-in-review/",
-          "date": "2026-12-31",
-          "description": "2026 年 2 月 25 号，春节刚过，我花七百多块钱买了一张从广州东站到上海南站的高铁票，硬坐了七个小时。这是我人生中第一次出省，去上海入职第一份正式工作。然后没干多久，我就辞职了。",
-          "tags": [
-            "年度总结",
-            "游戏开发",
-            "AI 动画"
-          ],
-          "categories": [
-            "生活"
-          ]
         }
       ]
     },
     {
       "id": "game-design",
       "title": "游戏体验与系统拆解路线",
-      "summary": "把游戏体验、玩家模型和系统循环拆开看，适合做设计复盘。",
+      "summary": "从玩家动机模型出发，拆解《星穹铁道》的玩法循环，再看类幸存者游戏的数值设计。",
       "accent": "#ffb84d",
       "keywords": [
         "游戏",
@@ -669,36 +740,99 @@
       "entries": [
         {
           "step": 1,
+          "title": "从巴特尔到 Nice Yee，深入解析玩家动机模型",
+          "url": "/2025/11/26/player-model/",
+          "date": "2025-11-26",
+          "description": "深度探讨玩家分类，解析巴特尔模型与八大核心驱动力。",
+          "tags": [
+            "游戏设计",
+            "玩家心理学",
+            "巴特尔模型"
+          ],
+          "categories": [
+            "游戏理论"
+          ]
+        },
+        {
+          "step": 2,
+          "title": "崩坏：星穹铁道深度游戏分析",
+          "url": "/2025/11/26/honkai-star-rail-analysis/",
+          "date": "2025-11-26",
+          "description": "深度拆解崩坏：星穹铁道的核心体验、玩法设计与游戏循环机制。",
+          "tags": [
+            "游戏设计",
+            "崩坏星穹铁道",
+            "深度分析"
+          ],
+          "categories": [
+            "游戏评测"
+          ]
+        },
+        {
+          "step": 3,
           "title": "类幸存者游戏：从玩法循环到数值设计的实战总结",
           "url": "/2026/02/09/lei-xing-cun-zhe-you-xi/",
           "date": "2026-02-09",
           "description": "本文拆解类幸存者游戏的玩法循环，分享数值与关卡节奏调优经验",
           "tags": [
-            "[ survivor-like, 数值设计, 游戏策划 ]"
+            "survivor-like",
+            "数值设计",
+            "游戏策划"
           ],
           "categories": [
             "游戏开发"
-          ]
-        },
-        {
-          "step": 2,
-          "title": "第一次离开广东，我去了上海做游戏｜2026 总结与 2027 展望",
-          "url": "/2026/12/31/2026-year-in-review/",
-          "date": "2026-12-31",
-          "description": "2026 年 2 月 25 号，春节刚过，我花七百多块钱买了一张从广州东站到上海南站的高铁票，硬坐了七个小时。这是我人生中第一次出省，去上海入职第一份正式工作。然后没干多久，我就辞职了。",
-          "tags": [
-            "年度总结",
-            "游戏开发",
-            "AI 动画"
-          ],
-          "categories": [
-            "生活"
           ]
         }
       ]
     }
   ],
   "updates": [
+    {
+      "title": "Hexo Butterfly 主题：从零打造侧边栏音乐播放器",
+      "url": "/2026/02/14/butterfly-music-player-tutorial/",
+      "version": "1.0.1",
+      "date": "2027-01-01",
+      "summary": "去掉正文中重复的文章标题，保留原标题锚点",
+      "tags": [
+        "博客",
+        "Hexo",
+        "Butterfly",
+        "教程"
+      ],
+      "categories": [
+        "博客搭建"
+      ]
+    },
+    {
+      "title": "崩坏：星穹铁道深度游戏分析",
+      "url": "/2025/11/26/honkai-star-rail-analysis/",
+      "version": "1.0.1",
+      "date": "2027-01-01",
+      "summary": "修复目录跳转，调整标题层级和配图位置，补充图片说明",
+      "tags": [
+        "游戏设计",
+        "崩坏星穹铁道",
+        "深度分析"
+      ],
+      "categories": [
+        "游戏评测"
+      ]
+    },
+    {
+      "title": "从巴特尔到 Nice Yee，深入解析玩家动机模型",
+      "url": "/2025/11/26/player-model/",
+      "version": "1.0.1",
+      "date": "2027-01-01",
+      "summary": "修复目录跳转，去掉重复标题和图片占位提示，补充图片说明",
+      "tags": [
+        "游戏设计",
+        "玩家心理学",
+        "巴特尔模型"
+      ],
+      "categories": [
+        "游戏理论"
+      ]
+    },
     {
       "title": "第一次离开广东，我去了上海做游戏｜2026 总结与 2027 展望",
       "url": "/2026/12/31/2026-year-in-review/",
@@ -980,16 +1114,64 @@
       ]
     },
     {
+      "title": "Hexo Butterfly 主题：从零打造侧边栏音乐播放器",
+      "url": "/2026/02/14/butterfly-music-player-tutorial/",
+      "version": "1.0.0",
+      "date": "2026-02-14",
+      "summary": "首次发布",
+      "tags": [
+        "博客",
+        "Hexo",
+        "Butterfly",
+        "教程"
+      ],
+      "categories": [
+        "博客搭建"
+      ]
+    },
+    {
       "title": "类幸存者游戏：从玩法循环到数值设计的实战总结",
       "url": "/2026/02/09/lei-xing-cun-zhe-you-xi/",
       "version": "1.0.0",
       "date": "2026-02-09",
       "summary": "首次发布",
       "tags": [
-        "[ survivor-like, 数值设计, 游戏策划 ]"
+        "survivor-like",
+        "数值设计",
+        "游戏策划"
       ],
       "categories": [
         "游戏开发"
+      ]
+    },
+    {
+      "title": "崩坏：星穹铁道深度游戏分析",
+      "url": "/2025/11/26/honkai-star-rail-analysis/",
+      "version": "1.0.0",
+      "date": "2025-11-26",
+      "summary": "首次发布",
+      "tags": [
+        "游戏设计",
+        "崩坏星穹铁道",
+        "深度分析"
+      ],
+      "categories": [
+        "游戏评测"
+      ]
+    },
+    {
+      "title": "从巴特尔到 Nice Yee，深入解析玩家动机模型",
+      "url": "/2025/11/26/player-model/",
+      "version": "1.0.0",
+      "date": "2025-11-26",
+      "summary": "首次发布",
+      "tags": [
+        "游戏设计",
+        "玩家心理学",
+        "巴特尔模型"
+      ],
+      "categories": [
+        "游戏理论"
       ]
     },
     {

@@ -3,15 +3,27 @@ import { test, expect } from '@playwright/test'
 test.describe('风格切换器 E2E 测试', () => {
   test.describe.configure({ mode: 'serial' })
 
+  async function showStyleButton (page) {
+    await page.evaluate(() => window.scrollTo(0, 300))
+    await expect(page.locator('#rightside')).toHaveClass(/rightside-show/)
+    if (await page.locator('#rightside-config-hide #style-switcher-btn').count() &&
+        !(await page.locator('#style-switcher-btn').isVisible())) {
+      await page.locator('#rightside-config').click()
+    }
+    await expect(page.locator('#style-switcher-btn')).toBeVisible()
+  }
+
   async function toggleStyle (page) {
-    await page.locator('#style-switcher-btn').dispatchEvent('click')
+    await showStyleButton(page)
+    await page.locator('#style-switcher-btn').click()
   }
 
   test.beforeEach(async ({ page }) => {
+    await page.route(/^https:\/\//, route => route.fulfill({ status: 204 }))
     await page.goto('/?launch=off', { waitUntil: 'domcontentloaded' })
     await page.evaluate(() => localStorage.removeItem('site_style_v1'))
     await page.goto('/?launch=off', { waitUntil: 'domcontentloaded' })
-    await page.waitForSelector('#style-switcher-btn')
+    await showStyleButton(page)
   })
 
   test('rightside 风格按钮可见', async ({ page }) => {
@@ -52,7 +64,7 @@ test.describe('风格切换器 E2E 测试', () => {
     await expect(page.locator('html')).toHaveAttribute('data-style', 'vereis')
 
     await page.goto('/?launch=off', { waitUntil: 'domcontentloaded' })
-    await page.waitForSelector('#style-switcher-btn')
+    await showStyleButton(page)
 
     await expect(page.locator('html')).toHaveAttribute('data-style', 'vereis')
     await expect(page.locator('#style-switcher-btn')).toHaveAttribute('aria-pressed', 'true')
@@ -68,7 +80,7 @@ test.describe('风格切换器 E2E 测试', () => {
       window.history.pushState({}, '', '/about/')
       document.dispatchEvent(new Event('pjax:complete'))
     })
-    await page.waitForSelector('#style-switcher-btn')
+    await showStyleButton(page)
 
     await expect(page.locator('html')).toHaveAttribute('data-style', 'vereis')
     await expect(page.locator('#style-switcher-btn')).toBeVisible()
@@ -78,7 +90,7 @@ test.describe('风格切换器 E2E 测试', () => {
   test('移动端可以切换风格', async ({ page }) => {
     await page.setViewportSize({ width: 375, height: 812 })
     await page.goto('/?launch=off', { waitUntil: 'domcontentloaded' })
-    await page.waitForSelector('#style-switcher-btn')
+    await showStyleButton(page)
 
     await page.evaluate(() => window.scrollTo(0, 300))
     await page.waitForTimeout(500)
@@ -90,7 +102,7 @@ test.describe('风格切换器 E2E 测试', () => {
   test('移动端 Vereis 首页面板不溢出视口', async ({ page }) => {
     await page.setViewportSize({ width: 375, height: 812 })
     await page.goto('/?launch=off', { waitUntil: 'domcontentloaded' })
-    await page.waitForSelector('#style-switcher-btn')
+    await showStyleButton(page)
     await toggleStyle(page)
 
     const panel = page.locator('#vereis-home-panel')

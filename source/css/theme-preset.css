@@ -13,15 +13,15 @@ html[data-style="vereis"] {
   --style-border: rgba(220, 175, 190, 0.38);
   --style-border-strong: rgba(192, 146, 168, 0.58);
   --style-text: #383348;
-  --style-muted: #746c82;
+  --style-muted: #625770;
   --style-title: #2f3047;
   --style-accent: #b78bec;
   --style-accent-pink: #ee9ab3;
   --style-accent-mint: #76bea7;
   --style-shadow: 0 18px 45px rgba(143, 102, 128, 0.14);
   --style-shadow-soft: 0 8px 24px rgba(143, 102, 128, 0.11);
-  --style-radius: 18px;
-  --style-radius-sm: 12px;
+  --style-radius: 8px;
+  --style-radius-sm: 6px;
   color-scheme: light;
 }
 
@@ -95,11 +95,12 @@ html[data-style="vereis"][data-theme="dark"] #cloud-bg .near-cloud {
 }
 
 html[data-style="vereis"] body.page-type-home #page-header.full_page {
-  min-height: 660px;
+  min-height: 520px;
   background-position: center top !important;
 }
 
 html[data-style="vereis"] body.page-type-home #page-header.full_page::before {
+  inset: 0;
   background:
     radial-gradient(circle at 34% 42%, rgba(255, 248, 239, 0.8), transparent 24rem),
     linear-gradient(90deg, rgba(255, 248, 239, 0.9) 0%, rgba(255, 248, 239, 0.62) 42%, rgba(255, 248, 239, 0.28) 100%) !important;
@@ -139,7 +140,7 @@ html[data-style="vereis"] body.page-type-home #site_social_icons {
 html[data-style="vereis"] body.page-type-home #site-title {
   max-width: 620px;
   color: var(--style-title) !important;
-  font-size: 3.75rem !important;
+  font-size: 2.625rem !important;
   line-height: 1.08 !important;
   text-shadow: 0 2px 0 rgba(255, 255, 255, 0.76) !important;
 }
@@ -200,7 +201,7 @@ html[data-style="vereis"] .vereis-home-panel {
   min-height: 320px;
   padding: 26px;
   border: 1px solid var(--style-border);
-  border-radius: 24px;
+  border-radius: 8px;
   background:
     radial-gradient(circle at 82% 12%, rgba(183, 139, 236, 0.2), transparent 9rem),
     linear-gradient(180deg, rgba(255, 252, 247, 0.92), rgba(255, 247, 252, 0.82));
@@ -208,18 +209,6 @@ html[data-style="vereis"] .vereis-home-panel {
   color: var(--style-text);
   backdrop-filter: blur(20px);
   overflow: hidden;
-}
-
-html[data-style="vereis"] .vereis-home-panel::before {
-  content: "";
-  position: absolute;
-  right: -32px;
-  bottom: -38px;
-  width: 148px;
-  height: 148px;
-  border: 1px solid rgba(238, 154, 179, 0.32);
-  border-radius: 45% 55% 48% 52%;
-  background: rgba(238, 154, 179, 0.14);
 }
 
 html[data-style="vereis"][data-theme="dark"] .vereis-home-panel {
@@ -262,10 +251,10 @@ html[data-style="vereis"] .vereis-panel-main {
 html[data-style="vereis"] .vereis-panel-kicker {
   display: block;
   margin-bottom: 10px;
-  color: var(--style-accent-pink);
+  color: var(--style-title);
   font-size: 0.78rem;
   font-weight: 800;
-  letter-spacing: 0.08em;
+  letter-spacing: 0;
   text-transform: uppercase;
 }
 
@@ -338,11 +327,9 @@ html[data-style="vereis"] #nav .site-name {
   text-shadow: none !important;
 }
 
-html[data-style="vereis"] .layout,
 html[data-style="vereis"] .recent-post-item,
 html[data-style="vereis"] #post,
 html[data-style="vereis"] #page,
-html[data-style="vereis"] .post-content,
 html[data-style="vereis"] .card-widget,
 html[data-style="vereis"] body.page-type-home .card-widget,
 html[data-style="vereis"] body.page-type-archive .card-widget,
@@ -439,7 +426,7 @@ html[data-style="vereis"] .card-widget .item-headline {
 }
 
 html[data-style="vereis"] a {
-  color: #8f68d6 !important;
+  color: #71439c !important;
   text-decoration-thickness: 1px;
   text-underline-offset: 0.22em;
 }
@@ -567,43 +554,88 @@ html[data-style="vereis"][data-theme="dark"] select {
 
 @media (max-width: 768px) {
   html[data-style="vereis"] body.page-type-home #page-header.full_page {
-    min-height: 720px;
+    min-height: 288px;
+    height: auto;
+    padding: 94px 0 26px;
+    background-attachment: scroll;
   }
 
   html[data-style="vereis"] body.page-type-home #page-header.full_page #site-info {
-    top: 54%;
+    position: relative;
+    inset: auto;
     grid-template-columns: 1fr;
-    gap: 24px;
+    gap: 10px;
     width: min(100% - 32px, 520px);
-    transform: translate(-50%, -50%);
+    transform: none;
+    margin: 0 auto;
   }
 
   html[data-style="vereis"] body.page-type-home #site-title {
-    font-size: 2.55rem !important;
+    font-size: 1.625rem !important;
+    text-wrap: balance;
   }
 
   html[data-style="vereis"] body.page-type-home #site-subtitle {
     font-size: 1.05rem !important;
+    margin: 0;
+    min-height: 27px;
+  }
+
+  html[data-style="vereis"] body.page-type-home #site_social_icons {
+    display: none !important;
   }
 
   html[data-style="vereis"] .vereis-home-panel {
     grid-column: 1;
     grid-row: auto;
     min-height: 0;
-    padding: 20px;
+    padding: 15px;
+    gap: 10px;
   }
 
   html[data-style="vereis"] .vereis-panel-main strong {
-    font-size: 1.24rem;
+    font-size: 1.05rem;
   }
 
-  html[data-style="vereis"] .vereis-panel-grid {
-    grid-template-columns: 1fr;
+  html[data-style="vereis"] .vereis-panel-status,
+  html[data-style="vereis"] .vereis-panel-grid,
+  html[data-style="vereis"] .vereis-panel-main p {
+    display: none;
   }
 
   html[data-style="vereis"] .recent-post-info {
-    padding: 22px !important;
+    padding: 16px 18px 20px !important;
   }
+}
+
+@media (min-width: 769px) and (max-height: 500px) {
+  html[data-style="vereis"] body.page-type-home #page-header.full_page {
+    min-height: 208px;
+    height: 208px;
+  }
+  html[data-style="vereis"] body.page-type-home #page-header.full_page #site-info {
+    top: 64%;
+    grid-template-columns: 1fr 280px;
+    gap: 8px;
+  }
+  html[data-style="vereis"] body.page-type-home #site-title {
+    font-size: 26px !important;
+  }
+  html[data-style="vereis"] body.page-type-home #site-subtitle {
+    margin: 0;
+    font-size: 17px !important;
+  }
+  html[data-style="vereis"] body.page-type-home #site_social_icons,
+  html[data-style="vereis"] .vereis-panel-main p,
+  html[data-style="vereis"] .vereis-panel-grid,
+  html[data-style="vereis"] .vereis-panel-status {
+    display: none !important;
+  }
+  html[data-style="vereis"] .vereis-home-panel {
+    min-height: 0;
+    padding: 14px;
+  }
+  html[data-style="vereis"] .vereis-panel-main strong { font-size: 16px; }
 }
 
 @media (prefers-reduced-motion: reduce) {

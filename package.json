@@ -10,11 +10,11 @@
     "url": "https://github.com/yurisachan16-creator/yurisachan16-creator.github.io.git"
   },
   "scripts": {
-    "build": "node tools/build-blog-data.mjs && hexo generate && npm run launch:build && node tools/prune-public-assets.mjs && npm run launch:verify",
+    "build": "node tools/build-blog-data.mjs && TZ=Asia/Shanghai hexo generate && npm run launch:build && node tools/prune-public-assets.mjs && npm run launch:verify",
     "clean": "hexo clean",
     "deploy": "hexo deploy",
-    "server": "npm run launch:build && hexo server",
-    "server:hexo": "hexo server",
+    "server": "npm run launch:build && npm run server:hexo",
+    "server:hexo": "node tools/build-blog-data.mjs && TZ=Asia/Shanghai hexo server",
     "dev": "npm run launch:build && concurrently --kill-others-on-fail --names hexo,launch npm:server:hexo npm:launch:watch",
     "launch:assets": "node tools/build-genshin-launch.mjs prepare",
     "launch:bundle": "vite build --config launch/vite.config.ts",
@@ -39,7 +39,7 @@
     "test:e2e:launch": "playwright test tests/e2e/genshin-launch.spec.ts",
     "test:e2e:release": "playwright test tests/e2e/genshin-launch.spec.ts tests/e2e/genshin-launch-release.spec.ts",
     "test:e2e:visual": "playwright test --config=playwright.visual.config.ts tests/e2e/genshin-launch-visual.spec.ts tests/e2e/genshin-launch-scene-visual.spec.ts",
-    "test:e2e:critical": "playwright test --project=chromium --project=webkit tests/e2e/genshin-launch.spec.ts",
+    "test:e2e:critical": "playwright test --project=chromium --project=webkit tests/e2e/genshin-launch.spec.ts tests/e2e/site-reading.spec.ts tests/e2e/reading-progress.spec.ts",
     "test": "vitest run && playwright test",
     "verify": "npm run content:validate && npm run test:unit && npm run test:coverage:launch && npm run worker:typecheck && npm run build",
     "release:dry-run": "sh -c 'tmp_dir=$(mktemp -d); trap \"rm -rf \\\"$tmp_dir\\\"\" EXIT; git clone . \"$tmp_dir\" >/dev/null 2>&1; (cd \"$tmp_dir\" && git checkout -B main >/dev/null 2>&1 && git update-ref refs/remotes/origin/main HEAD); npx -y release-please release-pr --dry-run --local --local-path \"$tmp_dir\" --target-branch main --repo-url yurisachan16-creator/yurisachan16-creator.github.io --release-type node --config-file .github/release-please-config.json'"
@@ -48,20 +48,25 @@
     "version": "8.1.1"
   },
   "dependencies": {
+    "@fortawesome/fontawesome-free": "7.1.0",
     "hexo": "^8.0.0",
     "hexo-deployer-git": "^4.0.0",
     "hexo-generator-archive": "^2.0.0",
     "hexo-generator-category": "^2.0.0",
+    "hexo-generator-feed": "4.0.0",
     "hexo-generator-index": "^4.0.0",
-    "hexo-generator-search": "^2.4.3",
     "hexo-generator-searchdb": "^1.5.0",
+    "hexo-generator-sitemap": "3.0.1",
     "hexo-generator-tag": "^2.0.0",
     "hexo-renderer-ejs": "^2.0.0",
     "hexo-renderer-marked": "^7.0.0",
     "hexo-renderer-stylus": "^3.0.1",
     "hexo-server": "^3.0.0",
     "hexo-theme-butterfly": "^5.5.4",
-    "hexo-wordcount": "^6.0.1"
+    "hexo-wordcount": "^6.0.1",
+    "js-yaml": "4.1.1",
+    "parse5": "7.3.0",
+    "pjax": "0.2.8"
   },
   "devDependencies": {
     "@playwright/test": "^1.42.0",

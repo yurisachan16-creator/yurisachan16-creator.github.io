@@ -1,5 +1,6 @@
 ---
 title: 阅读路线
+description: 按顺序阅读 Claude Code 源码、游戏设计、博客搭建、AI 工具和罗大佑专辑五个专题。
 date: 2026-06-05 14:20:00
 type: "reading"
 top_img: false
@@ -7,13 +8,9 @@ top_img: false
 
 <section class="blog-feature-page reading-routes-page">
   <div class="blog-feature-hero">
-    <span class="blog-feature-kicker">Reading Routes</span>
-    <h2>按主题继续读</h2>
-    <p>把分散的文章收进几条可连续阅读的路线：技术研究、博客搭建、音乐札记和游戏拆解。</p>
+    <p>从 Claude Code、游戏设计到罗大佑的专辑，按主题和阅读顺序整理。</p>
   </div>
-  <div id="reading-routes-app" aria-live="polite">
-    <div class="feature-loading">正在整理阅读路线...</div>
-  </div>
+  <div id="reading-routes-app">{% reading_routes %}</div>
 </section>
 
-<script src="/js/reading-routes.js"></script>
+<script type="module" data-pjax src="/js/reading-routes.js"></script>

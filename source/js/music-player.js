@@ -103,11 +103,16 @@
     // ---------- 3. 抽屉面板 ----------
     var drawer = document.createElement('div')
     drawer.id = 'music-drawer'
+    drawer.setAttribute('role', 'dialog')
+    drawer.setAttribute('aria-modal', 'true')
+    drawer.setAttribute('aria-label', '音乐播放器')
+    drawer.inert = true
+    drawer.tabIndex = -1
     drawer.innerHTML =
       '<div class="music-drawer-header">' +
         '<span class="music-drawer-title">🎵 播放列表</span>' +
         '<div class="music-drawer-header-actions">' +
-          '<select id="music-source-switch">' +
+          '<select id="music-source-switch" aria-label="音乐来源">' +
             '<option value="local">本地音乐</option>' +
             '<option value="netease">网易云</option>' +
             '<option value="both" selected>全部</option>' +
@@ -116,7 +121,7 @@
         '</div>' +
       '</div>' +
       '<div class="music-drawer-cover">' +
-        '<div class="music-cover-img"><img id="music-cover-art" src="" alt="封面"></div>' +
+        '<div class="music-cover-img"><img id="music-cover-art" alt=""></div>' +
         '<div class="music-cover-info">' +
           '<div id="music-current-title">未在播放</div>' +
           '<div id="music-current-artist">--</div>' +
@@ -124,7 +129,7 @@
       '</div>' +
       '<div class="music-drawer-progress">' +
         '<span id="music-current-time">0:00</span>' +
-        '<input id="music-progress" type="range" min="0" max="100" value="0">' +
+        '<input id="music-progress" aria-label="播放进度" type="range" min="0" max="100" value="0">' +
         '<span id="music-total-time">0:00</span>' +
       '</div>' +
       '<div class="music-drawer-controls">' +
@@ -134,10 +139,10 @@
         '<button id="music-next" title="下一首"><i class="fas fa-step-forward"></i></button>' +
         '<div class="music-volume-wrapper">' +
           '<button id="music-mute" title="静音"><i class="fas fa-volume-up"></i></button>' +
-          '<input id="music-volume" type="range" min="0" max="100" value="10">' +
+          '<input id="music-volume" aria-label="音量" type="range" min="0" max="100" value="10">' +
         '</div>' +
       '</div>' +
-      '<div class="music-drawer-status">' +
+      '<div class="music-drawer-status" role="status">' +
         '<div class="music-status-loading" style="display:none"><i class="fas fa-spinner fa-spin"></i><span>加载中...</span></div>' +
         '<div class="music-status-error" style="display:none"><i class="fas fa-exclamation-triangle"></i><span class="music-error-msg">加载失败</span><button class="music-retry-btn">重试</button></div>' +
       '</div>' +
@@ -160,6 +165,8 @@
     btn.id = 'music-player-btn'
     btn.type = 'button'
     btn.title = '音乐播放器'
+    btn.setAttribute('aria-haspopup', 'dialog')
+    btn.setAttribute('aria-expanded', 'false')
     btn.innerHTML = '<i class="fas fa-music"></i>'
     if (goUp) {
       show.insertBefore(btn, goUp)
@@ -440,10 +447,9 @@
     if (this.els.sourceSwitch) {
       this.els.sourceSwitch.addEventListener('change', function () {
         self.playlist.source = this.value
-        self._renderPlaylist()
         self.currentIndex = 0
-        var list = self.playlist.getList()
-        if (list.length) self.loadTrack(0)
+        self._renderPlaylist()
+        if (!self._emptyList()) self.loadTrack(0)
       })
     }
 
@@ -468,7 +474,24 @@
     // 键盘快捷键（抽屉打开时）
     document.addEventListener('keydown', function (e) {
       if (!self.isOpen) return
-      if (e.code === 'Space' && e.target.tagName !== 'INPUT' && e.target.tagName !== 'TEXTAREA') {
+      if (e.key === 'Escape') {
+        self.closeDrawer()
+        return
+      }
+      if (e.key === 'Tab') {
+        var controls = Array.from(self.els.drawer.querySelectorAll('button, select, input, [tabindex="0"]')).filter(function (el) {
+          return !el.disabled && el.getClientRects().length
+        })
+        var first = controls[0]
+        var last = controls[controls.length - 1]
+        if (first && (e.target === (e.shiftKey ? first : last) || e.target === self.els.drawer)) {
+          e.preventDefault()
+          ;(e.shiftKey ? last : first).focus()
+        }
+        return
+      }
+      if (e.target.matches && e.target.matches('input, textarea, select, button')) return
+      if (e.code === 'Space' && self.playlist.getList().length) {
         e.preventDefault(); self.togglePlay()
       } else if (e.code === 'ArrowLeft') {
         e.preventDefault(); self.bridge.seek(Math.max(0, self.bridge.getCurrentTime() - 5))
@@ -492,14 +515,26 @@
   /* --- Drawer 开关 --- */
   DrawerController.prototype.openDrawer = function () {
     this.isOpen = true
-    if (this.els.drawer) this.els.drawer.classList.add('open')
+    if (this.els.openBtn) this.els.openBtn.setAttribute('aria-expanded', 'true')
+    if (this.els.drawer) {
+      this.els.drawer.inert = false
+      this.els.drawer.classList.add('open')
+      this.els.drawer.focus({ preventScroll: true })
+    }
     if (this.els.mask) this.els.mask.classList.add('open')
     document.body.style.overflow = 'hidden'
   }
 
   DrawerController.prototype.closeDrawer = function () {
     this.isOpen = false
-    if (this.els.drawer) this.els.drawer.classList.remove('open')
+    if (this.els.drawer) {
+      this.els.drawer.inert = true
+      this.els.drawer.classList.remove('open')
+    }
+    if (this.els.openBtn) {
+      this.els.openBtn.setAttribute('aria-expanded', 'false')
+      this.els.openBtn.focus({ preventScroll: true })
+    }
     if (this.els.mask) this.els.mask.classList.remove('open')
     document.body.style.overflow = ''
   }
@@ -594,6 +629,7 @@
 
   DrawerController.prototype._updatePlayIcon = function () {
     if (!this.els.playBtn) return
+    this.els.playBtn.title = this.state === State.PLAYING ? '暂停' : '播放'
     var icon = this.els.playBtn.querySelector('i')
     if (!icon) return
     icon.className = this.state === State.PLAYING ? 'fas fa-pause' : 'fas fa-play'
@@ -640,16 +676,21 @@
   DrawerController.prototype._renderPlaylist = function () {
     if (!this.els.playlistUl) return
     var list = this.playlist.getList()
-    var html = ''
-    for (var i = 0; i < list.length; i++) {
-      var t = list[i]
-      html += '<li data-index="' + i + '" class="music-playlist-item' +
-        (i === this.currentIndex ? ' active' : '') +
-        '"><span class="music-pl-index">' + (i + 1) + '</span>' +
-        '<span class="music-pl-title">' + (t.title || '') + '</span>' +
-        '<span class="music-pl-artist">' + (t.artist || '') + '</span></li>'
-    }
-    this.els.playlistUl.innerHTML = html
+    var current = this.currentIndex
+    this.els.playlistUl.replaceChildren(...list.map(function (track, i) {
+      var row = document.createElement('li')
+      row.dataset.index = String(i)
+      row.className = 'music-playlist-item' + (i === current ? ' active' : '')
+      var button = document.createElement('button')
+      button.type = 'button'
+      button.setAttribute('aria-current', String(i === current))
+      button.innerHTML = '<span class="music-pl-index"></span><span class="music-pl-title"></span><span class="music-pl-artist"></span>'
+      button.children[0].textContent = i + 1
+      button.children[1].textContent = track.title || ''
+      button.children[2].textContent = track.artist || ''
+      row.append(button)
+      return row
+    }))
   }
 
   DrawerController.prototype._highlightCurrent = function () {
@@ -657,6 +698,7 @@
     var items = this.els.playlistUl.querySelectorAll('li')
     for (var i = 0; i < items.length; i++) {
       items[i].classList.toggle('active', i === this.currentIndex)
+      items[i].querySelector('button').setAttribute('aria-current', String(i === this.currentIndex))
     }
     // 滚动到可见
     var active = this.els.playlistUl.querySelector('li.active')
@@ -713,6 +755,19 @@
   }
 
   /* --- 初始化加载 --- */
+  DrawerController.prototype._emptyList = function () {
+    var empty = !this.playlist.getList().length
+    ;[this.els.playBtn, this.els.prevBtn, this.els.nextBtn].forEach(function (button) {
+      if (button) button.disabled = empty
+    })
+    if (empty) {
+      if (this.bridge.audio && !this.bridge.audio.paused) this.bridge.pause()
+      if (this.els.errorMsg) this.els.errorMsg.textContent = '当前列表为空，请切换来源或重试'
+      this._setState(State.ERROR)
+    }
+    return empty
+  }
+
   DrawerController.prototype._loadPlaylists = function () {
     var self = this
     this._setState(State.LOADING)
@@ -724,6 +779,7 @@
     Promise.all(promises).then(function () {
       self.playlist.merge()
       self._renderPlaylist()
+      if (self._emptyList()) return
       self._restoreTrack()
       self._setState(State.IDLE)
       self._tryAutoplayOnHome()
@@ -810,6 +866,11 @@
   } else {
     init()
   }
+
+  document.addEventListener('pjax:send', function () {
+    var ctrl = window.__musicPlayer && window.__musicPlayer.ctrl
+    if (ctrl && ctrl.isOpen) ctrl.closeDrawer()
+  })
 
   // PJAX 兼容 — 页面切换后重新注入 rightside 按钮
   document.addEventListener('pjax:complete', function () {

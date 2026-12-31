@@ -1,6 +1,7 @@
 import { readdir, readFile } from 'node:fs/promises'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { parseFrontMatter } from './build-blog-data.mjs'
 
 const rootDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 const postsDir = path.join(rootDir, 'source', '_posts')
@@ -14,8 +15,7 @@ async function main () {
   const failures = []
 
   for (const file of files) {
-    const raw = (await readFile(file, 'utf8')).replace(/^\uFEFF/, '')
-    const frontMatter = parseFrontMatter(raw)
+    const frontMatter = parseFrontMatter(await readFile(file, 'utf8'), file)
     const rel = path.relative(rootDir, file)
     failures.push(...validatePost(frontMatter, rel))
   }
@@ -82,7 +82,12 @@ function validatePost (frontMatter, rel) {
     if (!semverPattern.test(itemVersion)) failures.push(prefix + '.version must be SemVer like 1.0.0')
     if (!datePattern.test(itemDate)) failures.push(prefix + '.date must be YYYY-MM-DD')
     if (!summary) failures.push(prefix + '.summary is required')
-    if (itemVersion === version) hasCurrentVersion = true
+    if (itemVersion === version) {
+      hasCurrentVersion = true
+      if (itemDate !== normalizeDate(frontMatter.updated || frontMatter.date)) {
+        failures.push(prefix + '.date must match the current updated date')
+      }
+    }
   })
 
   if (version && history.length && !hasCurrentVersion) {
@@ -94,72 +99,6 @@ function validatePost (frontMatter, rel) {
 
 function requireField (frontMatter, rel, key, failures) {
   if (!String(frontMatter[key] || '').trim()) failures.push(rel + ': missing ' + key)
-}
-
-function parseFrontMatter (raw) {
-  if (!raw.startsWith('---\n')) return null
-  const end = raw.indexOf('\n---', 4)
-  if (end < 0) return null
-  return parseYamlBlock(raw.slice(4, end))
-}
-
-function parseYamlBlock (block) {
-  const lines = block.split(/\r?\n/)
-  const result = {}
-  let i = 0
-
-  while (i < lines.length) {
-    const line = lines[i]
-    const top = line.match(/^([A-Za-z0-9_]+):(?:\s*(.*))?$/)
-    if (!top) {
-      i += 1
-      continue
-    }
-
-    const key = top[1]
-    const value = top[2] || ''
-    if (value.trim()) {
-      result[key] = parseScalar(value)
-      i += 1
-      continue
-    }
-
-    const list = []
-    i += 1
-    while (i < lines.length && /^  - /.test(lines[i])) {
-      const itemLine = lines[i].replace(/^  - /, '')
-      const objectStart = itemLine.match(/^([A-Za-z0-9_]+):\s*(.*)$/)
-      if (objectStart) {
-        const item = {}
-        item[objectStart[1]] = parseScalar(objectStart[2])
-        i += 1
-        while (i < lines.length && /^    [A-Za-z0-9_]+:/.test(lines[i])) {
-          const child = lines[i].trim().match(/^([A-Za-z0-9_]+):\s*(.*)$/)
-          if (child) item[child[1]] = parseScalar(child[2])
-          i += 1
-        }
-        list.push(item)
-      } else {
-        list.push(parseScalar(itemLine))
-        i += 1
-      }
-    }
-
-    result[key] = list
-  }
-
-  return result
-}
-
-function parseScalar (value) {
-  const trimmed = String(value || '').trim()
-  if (!trimmed) return ''
-  if ((trimmed.startsWith('"') && trimmed.endsWith('"')) || (trimmed.startsWith("'") && trimmed.endsWith("'"))) {
-    return trimmed.slice(1, -1)
-  }
-  if (trimmed === 'true') return true
-  if (trimmed === 'false') return false
-  return trimmed
 }
 
 function normalizeDate (value) {

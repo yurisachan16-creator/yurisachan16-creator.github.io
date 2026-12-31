@@ -1,8 +1,0 @@
-@media (max-width: 768px) {
-  #post > #post-info .post-title {
-    display: block;
-    -webkit-line-clamp: unset;
-    font-size: 1.625rem;
-    text-wrap: balance;
-  }
-}
