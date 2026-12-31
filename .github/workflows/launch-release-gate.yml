@@ -25,7 +25,8 @@ concurrency:
 
 jobs:
   verify-launch-release:
-    runs-on: ubuntu-latest
+    # Keep browser installs on a supported image, in sync with quality.yml.
+    runs-on: ubuntu-24.04
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
